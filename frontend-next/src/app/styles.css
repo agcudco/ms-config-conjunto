@@ -480,6 +480,22 @@ p { color: var(--muted); margin: .75rem 0 1.5rem; }
 }
 @keyframes conjunto-spin { to { transform: rotate(360deg); } }
 .crud-field input, .crud-field select { min-width: 0; min-height: 2rem; padding: .32rem .5rem; border: 1px solid var(--control-line); border-radius: .45rem; font: inherit; }
+.crud-field:has(input:not([type="checkbox"])), .table-search:has(input) { position: relative; }
+.crud-field:has(input:not([type="checkbox"]))::before, .table-search:has(input)::before {
+  content: "\e989"; font-family: primeicons; position: absolute; inset-inline-start: .6rem;
+  top: 1.95rem; color: var(--muted); font-size: .8rem; pointer-events: none; z-index: 1;
+}
+.crud-field:has(input[type="password"])::before { content: "\e9ca"; }
+.crud-field:has(input[type="email"])::before { content: "\e977"; }
+.crud-field:has(input[type="tel"])::before { content: "\e9e6"; }
+.crud-field:has(input[type="date"])::before { content: "\e93e"; }
+.crud-field:has(input[name="nombres"])::before, .crud-field:has(input[name="apellidos"])::before,
+.crud-field:has(input[name="username"])::before { content: "\ea54"; }
+.table-search:has(input)::before { content: "\e9fd"; }
+.crud-field input:not([type="checkbox"]), .table-search input { padding-inline-start: 2rem; }
+.manzana-name-field .manzana-name-prefix { position: absolute; inset-inline-start: 2rem; top: 1.77rem; color: var(--muted); pointer-events: none; }
+.manzana-name-field input { padding-inline-start: 6.2rem !important; }
+.etapas-tab .pi { font-size: .8rem; }
 .crud-field input[type="checkbox"] { min-height: auto; }
 .actions .button { padding: .38rem .65rem; font-size: .875rem; }
 .dialog { max-height: calc(100dvh - 2rem); overflow: auto; }

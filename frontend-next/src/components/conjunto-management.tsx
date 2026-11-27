@@ -204,8 +204,8 @@ export function ConjuntoManagement({ section }: { section: ManagementView }) {
           {section === 'inactivos' && <Inactivos key={conjuntoId} conjuntoId={conjuntoId} data={visibleData} />}
           {section === 'gestion-etapas' && <Tabs.Root key={conjuntoId} defaultValue="activas">
             <Tabs.List className="etapas-tabs">
-              <Tabs.Tab value="activas" className="etapas-tab">Activas</Tabs.Tab>
-              <Tabs.Tab value="inactivas" className="etapas-tab">Inactivas</Tabs.Tab>
+              <Tabs.Tab value="activas" className="etapas-tab"><i className="pi pi-check-circle" aria-hidden="true" /> Activas</Tabs.Tab>
+              <Tabs.Tab value="inactivas" className="etapas-tab"><i className="pi pi-ban" aria-hidden="true" /> Inactivas</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="activas"><ConjuntoTable resource="etapas"
               rows={(data?.etapas ?? []).filter(row => row.conjuntoId === conjuntoId && row.estado === 'ACTIVO')}

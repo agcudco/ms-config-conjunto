@@ -115,19 +115,16 @@ export function ConjuntoRecordDialog({ resource, context, operation, onSave, onC
                 ? <ConjuntoSelect key={field.key} label={field.label} value={form[field.key] ?? ''}
                   options={field.values.map(([value, label]) => ({ value, label }))}
                   onChange={value => setForm(previous => ({ ...previous, [field.key]: value }))} />
-                : <label key={field.key} className="crud-field">{field.label}
+                : <label key={field.key} className={resource === 'manzanas' && field.key === 'nombre' ? 'crud-field manzana-name-field' : 'crud-field'}>{field.label}
+                  {resource === 'manzanas' && field.key === 'nombre' && <span className="manzana-name-prefix" aria-hidden="true">Manzana</span>}
                   <InputText type={field.number ? 'number' : 'text'} value={form[field.key] ?? ''}
                     required={field.required || (resource === 'manzanas' && field.key === 'nombre')}
                     maxLength={resource === 'manzanas' && field.key === 'nombre' ? 3 : field.maxLength}
-                    aria-describedby={resource === 'manzanas' && field.key === 'nombre' ? 'manzana-nombre-ayuda' : undefined}
                     min={field.number?.min} max={field.number?.max}
                     step={field.number?.step} onChange={(event: ChangeEvent<HTMLInputElement>) => {
                       const value = event.target.value;
                       setForm(previous => ({ ...previous, [field.key]: value }));
                     }} />
-                  {resource === 'manzanas' && field.key === 'nombre' && <small id="manzana-nombre-ayuda">
-                    Ingresa un número del 1 al 999 o de una a tres letras mayúsculas, siguiendo la secuencia de la etapa.
-                  </small>}
                 </label>)}
             </div>}
         </Dialog.Content>
