@@ -33,13 +33,10 @@ Consulta la [guía de compilación y arranque con Docker](DOCKER.md) para constr
 
 Gestión de Conjuntos crea Los Arupos en su primer arranque. El Compose raíz usa un volumen independiente del Compose dentro de `ms-config-conjunto`. Si ya usaste el Compose independiente, detén su API para liberar el puerto 8080 o define `CONJUNTO_HTTP_PORT` en el entorno.
 
-El catálogo de productos queda disponible con `docker compose --profile productos up -d --build` en los checkouts que incluyen `product-service`. Para omitir su siembra, define `PRODUCT_ENABLE_SEED=false`.
-
 | Microservicio | URL base | Salud | Swagger |
 | --- | --- | --- | --- |
 | Usuarios | `http://localhost:3001/api/v1` | [GET /api/v1/health](http://localhost:3001/api/v1/health) | [Usuarios](http://localhost:3001/docs), disponible en desarrollo |
 | Gestión de Conjuntos | `http://localhost:8080/api/v1` | [Inicio](http://localhost:8080/) | [Conjuntos](http://localhost:8080/swagger-ui/index.html) |
-| Productos | `http://localhost:8000/api/v1` | [GET /health](http://localhost:8000/health) | [Productos](http://localhost:8000/docs) |
 
 Para consultar los registros de las APIs o detener los contenedores conservando sus datos, usa el comando correspondiente.
 
@@ -66,10 +63,9 @@ Envía `POST /api/v1/auth/login` al servicio de usuarios con el cuerpo JSON de l
 
 | Rol | Permisos |
 | --- | --- |
-| `ADMIN` | Administra usuarios, roles, módulos y sus asignaciones. Tiene acceso a todas las operaciones del catálogo. |
-| `OPERADOR` | Consulta usuarios, roles, módulos y sus asignaciones. Puede crear y editar productos, crear categorías y gestionar relaciones producto-categoría. |
-| `CLIENTE` | Consulta productos, categorías y sus relaciones. |
-| `VENDEDOR` | También permite consultar el catálogo. Si quieres probarlo, un administrador puede crearlo y asignarlo mediante la API. |
+| `ADMIN` | Administra usuarios, roles, módulos y sus asignaciones. También administra los recursos de Gestión de Conjuntos. |
+| `OPERADOR` | Consulta usuarios, roles, módulos y sus asignaciones. |
+| `CLIENTE` | Accede a su perfil y a los módulos asignados a su rol. |
 
 ## Acceso a Gestión de conjuntos
 
@@ -135,33 +131,6 @@ Inicia sesión en usuarios y pega el `accessToken` en **Authorize** de [Swagger 
 | GET | `/api/v1/menus/mis-roles` | Obtener imágenes y árboles de menú de los roles propios | JWT |
 
 Los listados de usuarios, roles y módulos aceptan `?page=1&limit=20` y devuelven `data` y `meta`. El máximo es 100 registros por página.
-
-## Endpoints de productos
-
-En la columna Acceso, **Lectura** corresponde a los roles `ADMIN`, `OPERADOR`, `CLIENTE` y `VENDEDOR`.
-
-| Método | Ruta | Operación | Acceso |
-| --- | --- | --- | --- |
-| GET | `/health` | Consultar el estado del servicio | Público |
-| GET | `/api/v1/products/` | Listar productos | Lectura |
-| POST | `/api/v1/products/` | Crear un producto | `ADMIN`, `OPERADOR` |
-| GET | `/api/v1/products/{product_id}` | Consultar un producto por ID | Lectura |
-| PATCH | `/api/v1/products/{product_id}` | Actualizar un producto | `ADMIN`, `OPERADOR` |
-| DELETE | `/api/v1/products/{product_id}` | Eliminar un producto | `ADMIN` |
-| GET | `/api/v1/categories/` | Listar categorías | Lectura |
-| POST | `/api/v1/categories/` | Crear una categoría | `ADMIN`, `OPERADOR` |
-| GET | `/api/v1/categories/{category_id}` | Consultar una categoría por ID | Lectura |
-| PATCH | `/api/v1/categories/{category_id}` | Actualizar una categoría | `ADMIN` |
-| DELETE | `/api/v1/categories/{category_id}` | Eliminar una categoría | `ADMIN` |
-| GET | `/api/v1/product-categories/` | Listar relaciones producto-categoría | Lectura |
-| POST | `/api/v1/product-categories/` | Crear una relación | `ADMIN`, `OPERADOR` |
-| GET | `/api/v1/product-categories/by-product/{product_id}` | Listar las relaciones de un producto | Lectura |
-| GET | `/api/v1/product-categories/by-category/{category_id}` | Listar las relaciones de una categoría | Lectura |
-| GET | `/api/v1/product-categories/{relation_id}` | Consultar una relación por ID | Lectura |
-| PATCH | `/api/v1/product-categories/{relation_id}` | Actualizar una relación | `ADMIN`, `OPERADOR` |
-| DELETE | `/api/v1/product-categories/{relation_id}` | Eliminar una relación | `ADMIN`, `OPERADOR` |
-
-Los tres listados principales aceptan `?page=1&limit=20` y devuelven un arreglo JSON. El máximo es 100 registros por página. Usa la barra final de las rutas de colección tal como aparece en la tabla.
 
 ## Ejemplos de solicitudes
 
@@ -232,7 +201,7 @@ El perfil se identifica con el JWT de la cuenta. Para actualizar la foto, el fro
 
 ```json
 {
-  "rol": "VENDEDOR",
+  "rol": "AUDITOR",
   "estado": true
 }
 ```
@@ -343,83 +312,3 @@ Usa el mismo endpoint para crear un hijo. Sustituye `padreId` por el ID del men�
 ```
 
 Los `GET` y `DELETE` de menús se envían sin cuerpo. La API rechaza ciclos y padres de otro módulo. `GET /api/v1/menus/mis-roles` devuelve `items` anidados para los módulos y menús activos asignados a los roles del usuario autenticado.
-
-### Productos, categorías y relaciones
-
-**`POST /api/v1/products/`**
-
-```json
-{
-  "sku": "TEC-001",
-  "nombre": "Teclado USB",
-  "descripcion": "Teclado en español",
-  "marca": "Marca Ejemplo",
-  "precio_venta": 24.90,
-  "stock": 20,
-  "stock_minimo": 5,
-  "estado": true
-}
-```
-
-**`PATCH /api/v1/products/{product_id}`**
-
-```json
-{
-  "precio_venta": 22.90,
-  "stock": 25
-}
-```
-
-**`POST /api/v1/categories/`**
-
-```json
-{
-  "codigo": "PERIF-01",
-  "nombre": "Periféricos",
-  "descripcion": "Accesorios de entrada para computadoras",
-  "estado": true
-}
-```
-
-**`PATCH /api/v1/categories/{category_id}`**
-
-```json
-{
-  "descripcion": "Teclados, ratones y otros accesorios"
-}
-```
-
-**`POST /api/v1/product-categories/`**
-
-```json
-{
-  "product_id": "33333333-3333-4333-8333-333333333333",
-  "category_id": "44444444-4444-4444-8444-444444444444",
-  "estado": true
-}
-```
-
-**`PATCH /api/v1/product-categories/{relation_id}`**
-
-```json
-{
-  "estado": false
-}
-```
-
-Las siguientes solicitudes se envían **sin cuerpo**.
-
-| Método | Solicitud de ejemplo |
-| --- | --- |
-| GET | `/health` |
-| GET | `/api/v1/products/?page=1&limit=20` |
-| GET | `/api/v1/products/{product_id}` |
-| DELETE | `/api/v1/products/{product_id}` |
-| GET | `/api/v1/categories/?page=1&limit=20` |
-| GET | `/api/v1/categories/{category_id}` |
-| DELETE | `/api/v1/categories/{category_id}` |
-| GET | `/api/v1/product-categories/?page=1&limit=20` |
-| GET | `/api/v1/product-categories/by-product/{product_id}` |
-| GET | `/api/v1/product-categories/by-category/{category_id}` |
-| GET | `/api/v1/product-categories/{relation_id}` |
-| DELETE | `/api/v1/product-categories/{relation_id}` |
