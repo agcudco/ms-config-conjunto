@@ -393,6 +393,10 @@ p { color: var(--muted); margin: .75rem 0 1.5rem; }
 .user-dialog .role-form { row-gap: .6rem; }
 .crud-field { display: grid; gap: .22rem; font-size: .875rem; }
 .conjunto-management, .conjunto-table { min-width: 0; }
+.etapas-tabs { display: flex; gap: .35rem; border-bottom: 1px solid var(--line); }
+.etapas-tab { padding: .55rem .8rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.etapas-tab[aria-selected="true"] { border-bottom-color: var(--primary); color: var(--primary); font-weight: 600; }
+.etapas-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .conjunto-plan-card, .conjunto-plan { width: 100%; min-width: 0; max-width: none; }
 .plan-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
 .conjunto-management .plan-toolbar h2 { margin: 0; }
@@ -434,6 +438,12 @@ p { color: var(--muted); margin: .75rem 0 1.5rem; }
 .plan-children { display: grid; gap: .35rem; }
 .plan-child { padding: .35rem .45rem; }
 .plan-child > .pi:last-child { margin-inline-start: auto; }
+:is(.plan-parcel-button, .plan-child)[data-inactive] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+}
+:is(.plan-parcel-button, .plan-child)[data-inactive] :is(.pi, small) { color: inherit; }
 .conjunto-tree-toggle, .conjunto-tree-indent { margin-inline-end: .3rem; vertical-align: middle; }
 .conjunto-tree-indent { display: inline-block; width: 1.8rem; }
 .conjunto-tree .admin-records { min-width: 31rem; }

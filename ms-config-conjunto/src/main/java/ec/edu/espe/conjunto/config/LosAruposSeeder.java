@@ -45,7 +45,7 @@ public class LosAruposSeeder implements ApplicationRunner {
         conjunto.setTipoProyecto(TipoProyecto.MIXTO);
         entityManager.persist(conjunto);
 
-        Etapa etapaViviendas = crearEtapa(conjunto, "E1", "Etapa 1");
+        Etapa etapaViviendas = crearEtapa(conjunto, "ETP-001", "Etapa 1");
         Manzana viviendas = crearManzana(etapaViviendas, "A", "Manzana A - Viviendas");
         for (int numero = 1; numero <= 4; numero++) {
             UnidadInmobiliaria casa = nuevaUnidad(conjunto, "A-0" + numero, TipoUnidad.CASA, 120);
@@ -53,7 +53,7 @@ public class LosAruposSeeder implements ApplicationRunner {
             entityManager.persist(casa);
         }
 
-        Etapa etapaEdificios = crearEtapa(conjunto, "E2", "Etapa 2");
+        Etapa etapaEdificios = crearEtapa(conjunto, "ETP-002", "Etapa 2");
         Manzana edificios = crearManzana(etapaEdificios, "B", "Manzana B - Bloques y torres");
         crearEdificio(edificios, "BL-A", "Bloque A", TipoBloque.BLOQUE, 3);
         crearEdificio(edificios, "TR-B", "Torre B", TipoBloque.TORRE, 4);

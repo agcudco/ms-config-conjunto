@@ -79,10 +79,11 @@ function PlanParcel({ node, selected, onSelect }: {
 }) {
   const area = node.resource === 'etapas' || node.resource === 'manzanas';
   return <div className={'plan-parcel plan-' + node.resource}>
-    <Button type="button" className="plan-parcel-button" aria-haspopup="dialog" aria-pressed={node.row.id === selected}
+    <Button type="button" className="plan-parcel-button" data-inactive={node.row.estado === 'INACTIVO' || undefined}
+      aria-haspopup="dialog" aria-pressed={node.row.id === selected}
       onClick={() => onSelect(node.row.id)}>
       <i className={'pi ' + icons[node.resource]} aria-hidden="true" />
-      <span><small>{kind(node)}</small><strong>{label(node)}</strong></span>
+      <span><small>{kind(node)}{node.row.estado === 'INACTIVO' ? ' · Inactivo' : ''}</small><strong>{label(node)}</strong></span>
     </Button>
     {area && (node.children.length
       ? <div className="plan-grid">{node.children.map(child =>
@@ -102,9 +103,10 @@ export function ConjuntoPlan({ conjunto, data }: { conjunto: ConjuntoRow; data: 
   return <div className="conjunto-plan">
     <section className="plan-map" aria-label="Plano esquemático del conjunto">
       <header className="plan-map-header">
-        <Button type="button" className="plan-parcel-button" aria-haspopup="dialog" aria-pressed={active === root}
+        <Button type="button" className="plan-parcel-button" data-inactive={root.row.estado === 'INACTIVO' || undefined}
+          aria-haspopup="dialog" aria-pressed={active === root}
           onClick={() => setSelected(root.row.id)}><i className="pi pi-map" aria-hidden="true" />
-          <span><strong>{label(root)}</strong><small>Plano esquemático · sin escala</small></span>
+          <span><strong>{label(root)}</strong><small>Plano esquemático · sin escala{root.row.estado === 'INACTIVO' ? ' · Inactivo' : ''}</small></span>
         </Button>
       </header>
       {root.children.length ? <div className="plan-grid">{root.children.map(child =>
@@ -124,9 +126,10 @@ export function ConjuntoPlan({ conjunto, data }: { conjunto: ConjuntoRow; data: 
       </dl>
       {active.children.length > 0 && <div className="plan-children">
         {active.children.map(child => <Button key={child.row.id} type="button" className="button plan-child"
+          data-inactive={child.row.estado === 'INACTIVO' || undefined}
           onClick={() => setSelected(child.row.id)}>
           <i className={'pi ' + icons[child.resource]} aria-hidden="true" />
-          <span><strong>{label(child)}</strong><small>{kind(child)}</small></span>
+          <span><strong>{label(child)}</strong><small>{kind(child)}{child.row.estado === 'INACTIVO' ? ' · Inactivo' : ''}</small></span>
           <i className="pi pi-angle-right" aria-hidden="true" />
         </Button>)}
       </div>}

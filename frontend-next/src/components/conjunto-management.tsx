@@ -4,17 +4,21 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { PrimeReactProvider } from '@primereact/core';
 import { Button } from 'primereact/button';
+import { Tabs } from 'primereact/tabs';
 import { toast } from 'primereact/toaster';
 import { conjuntoCollator, conjuntoResources, conjuntoSections, type ConjuntoPage, type ConjuntoResource, type ConjuntoRow, type ConjuntoSection } from '../lib/conjunto-resources';
 import { ConjuntoProgress, ConjuntoSelect } from './conjunto-controls';
 import { ConjuntoTable } from './conjunto-table';
 import { ConjuntoBuildingsTree } from './conjunto-buildings-tree';
 import { ConjuntoPlan } from './conjunto-plan';
+import { conjuntoForms } from '../lib/conjunto-fields';
+import type { SaveConjunto } from './conjunto-record-dialog';
 import { Notifications } from './notifications';
 
 type ManagementView = ConjuntoSection | 'plano';
 const resourcesBySection: Record<ManagementView, readonly ConjuntoResource[]> = {
   plano: conjuntoResources,
+  inactivos: conjuntoResources,
   'actualizar-conjunto': ['conjuntos'],
   'gestion-etapas': ['conjuntos', 'etapas'],
   'gestion-manzanas': ['conjuntos', 'etapas', 'manzanas'],
@@ -37,7 +41,7 @@ async function readRows(resource: ConjuntoResource, signal: AbortSignal) {
 }
 
 type Data = Partial<Record<ConjuntoResource, ConjuntoRow[]>>;
-type Save = Parameters<typeof ConjuntoTable>[0]['onSave'];
+type Save = SaveConjunto;
 
 function displayName(row: ConjuntoRow) {
   return row.nombre || row.codigo || (row.numeroNivel == null ? row.id : 'Nivel ' + row.numeroNivel);
@@ -50,12 +54,32 @@ function RecordChoice({ label, rows, selected, onChange }: {
     options={rows.map(row => ({ label: displayName(row), value: row.id }))} />;
 }
 
+function Inactivos({ conjuntoId, data }: { conjuntoId: string; data: Data }) {
+  const [resource, setResource] = useState<ConjuntoResource>('etapas');
+  const inactive = conjuntoResources.map(key => ({
+    value: key,
+    rows: (data[key] ?? []).filter(row => row.estado === 'INACTIVO' &&
+      (key === 'conjuntos' ? row.id === conjuntoId : key === 'pisos'
+        ? data.bloques?.some(block => block.conjuntoId === conjuntoId && block.id === row.bloqueId)
+        : row.conjuntoId === conjuntoId)),
+  }));
+  const rows = inactive.find(item => item.value === resource)?.rows ?? [];
+  return <>
+    <ConjuntoSelect label="Tipo de registro" value={resource}
+      options={inactive.map(item => ({ value: item.value,
+        label: (item.value === 'conjuntos' ? 'Conjunto' : conjuntoForms[item.value].title) + ' (' + item.rows.length + ')' }))}
+      onChange={value => setResource(value as ConjuntoResource)} />
+    <ConjuntoTable key={resource} resource={resource} rows={rows} />
+  </>;
+}
+
 function Manzanas({ conjuntoId, data, onSave }: { conjuntoId: string; data: Data; onSave: Save }) {
   const [etapaId, setEtapaId] = useState('');
   const etapas = (data.etapas ?? []).filter(row => row.conjuntoId === conjuntoId);
   return <>
     <RecordChoice label="Etapa" rows={etapas} selected={etapaId} onChange={setEtapaId} />
     {etapaId ? <ConjuntoTable key={etapaId} resource="manzanas"
+      etapaCodigo={etapas.find(row => row.id === etapaId)?.codigo ?? undefined}
       rows={(data.manzanas ?? []).filter(row => row.conjuntoId === conjuntoId && row.etapaId === etapaId)}
       context={{ conjuntoId, etapaId }} onSave={onSave} />
       : <p>{etapas.length ? 'Selecciona una etapa para consultar sus manzanas.' : 'Registra una etapa para gestionar sus manzanas.'}</p>}
@@ -147,9 +171,12 @@ export function ConjuntoManagement({ section }: { section: ManagementView }) {
     }
   };
 
-  const conjuntos = section === 'plano'
-    ? [...(data?.conjuntos ?? [])].sort((a, b) => conjuntoCollator.compare(displayName(a), displayName(b)))
-    : data?.conjuntos ?? [];
+  const visibleData: Data | undefined = !data || section === 'plano' || section === 'inactivos' ? data
+    : Object.fromEntries(conjuntoResources.map(resource => [
+      resource, (data[resource] ?? []).filter(row => row.estado === 'ACTIVO'),
+    ]));
+  const conjuntos = [...(visibleData?.conjuntos ?? [])]
+    .sort((a, b) => conjuntoCollator.compare(displayName(a), displayName(b)));
   const conjuntoActivo = conjuntos.find(row => row.id === selected) ?? conjuntos[0];
   const conjuntoId = conjuntoActivo?.id;
   function reload(message: string) {
@@ -169,16 +196,27 @@ export function ConjuntoManagement({ section }: { section: ManagementView }) {
       </div> : <h2>{conjuntoSections[section]}</h2>}
       {error && <div role="alert"><p>{error}</p>{section !== 'plano' && <Button type="button" className="button session-button"
         onClick={() => reload('Cargando información')}><i className="pi pi-refresh" aria-hidden="true" />Reintentar</Button>}</div>}
-      {data && (!conjuntoId ? <p>No hay conjuntos disponibles.</p>
+      {visibleData && (!conjuntoId ? <p>No hay conjuntos disponibles.</p>
         : section === 'actualizar-conjunto' ? <ConjuntoTable resource="conjuntos" rows={conjuntos} onSave={save} />
         : <>
           {conjuntos.length > 1 && <RecordChoice label="Conjunto" rows={conjuntos} selected={conjuntoId} onChange={setSelected} />}
-          {section === 'plano' && conjuntoActivo && <ConjuntoPlan key={conjuntoId} conjunto={conjuntoActivo} data={data} />}
-          {section === 'gestion-etapas' && <ConjuntoTable key={conjuntoId} resource="etapas"
-            rows={(data.etapas ?? []).filter(row => row.conjuntoId === conjuntoId)} context={{ conjuntoId }} onSave={save} />}
-          {section === 'gestion-manzanas' && <Manzanas key={conjuntoId} conjuntoId={conjuntoId} data={data} onSave={save} />}
+          {section === 'plano' && conjuntoActivo && <ConjuntoPlan key={conjuntoId} conjunto={conjuntoActivo} data={visibleData} />}
+          {section === 'inactivos' && <Inactivos key={conjuntoId} conjuntoId={conjuntoId} data={visibleData} />}
+          {section === 'gestion-etapas' && <Tabs.Root key={conjuntoId} defaultValue="activas">
+            <Tabs.List className="etapas-tabs">
+              <Tabs.Tab value="activas" className="etapas-tab">Activas</Tabs.Tab>
+              <Tabs.Tab value="inactivas" className="etapas-tab">Inactivas</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="activas"><ConjuntoTable resource="etapas"
+              rows={(data?.etapas ?? []).filter(row => row.conjuntoId === conjuntoId && row.estado === 'ACTIVO')}
+              context={{ conjuntoId }} onSave={save} /></Tabs.Panel>
+            <Tabs.Panel value="inactivas"><ConjuntoTable resource="etapas" title="Etapas inactivas" inactive
+              rows={(data?.etapas ?? []).filter(row => row.conjuntoId === conjuntoId && row.estado === 'INACTIVO')}
+              context={{ conjuntoId }} onSave={save} /></Tabs.Panel>
+          </Tabs.Root>}
+          {section === 'gestion-manzanas' && <Manzanas key={conjuntoId} conjuntoId={conjuntoId} data={visibleData} onSave={save} />}
           {(section === 'gestion-viviendas' || section === 'gestion-bloques-torres') &&
-            <GestionPorManzana key={conjuntoId} conjuntoId={conjuntoId} data={data} onSave={save}
+            <GestionPorManzana key={conjuntoId} conjuntoId={conjuntoId} data={visibleData} onSave={save}
               edificios={section === 'gestion-bloques-torres'} />}
         </>)}
     </div>

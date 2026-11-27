@@ -83,6 +83,7 @@ docker compose run --rm users-seed node dist/database/seed.js --gestion-conjunto
 Con el rol asignado, entra al frontend, elige **GESTOR_CONJUNTO** y abre **Gestión de Conjunto** en el menú lateral.
 
 - **Gestión de viviendas** lista las casas de la manzana seleccionada.
+- **Inactivos** permite consultar los registros desactivados por tipo. En el plano aparecen en rojo y quedan fuera de los listados habituales.
 - **Gestión de bloques y torres** muestra un TreeTable por manzana. Expande un edificio para consultar sus pisos o niveles y expande un piso para gestionar sus unidades inmobiliarias. Las unidades vinculadas directamente al edificio aparecen bajo ese edificio.
 
 El Compose raíz conecta `ms-config-conjunto` con `/api/v1/auth/me` por la red interna de Docker. Si usas el Compose independiente de conjuntos, puedes configurar `USERS_AUTH_ME_URL` en su `.env`.

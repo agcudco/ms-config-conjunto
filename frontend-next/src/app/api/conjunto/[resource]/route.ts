@@ -19,7 +19,10 @@ async function forward(request: NextRequest, { params }: Context, method: Method
 
   const { resource } = await params;
   const id = request.nextUrl.searchParams.get('id');
+  const conjuntoId = request.nextUrl.searchParams.get('siguienteCodigo');
+  const preview = conjuntoId !== null;
   if (!conjuntoResources.includes(resource as ConjuntoResource) ||
+      (preview && (method !== 'GET' || resource !== 'etapas' || !uuidPattern.test(conjuntoId))) ||
       (method === 'PUT' ? !id || !uuidPattern.test(id) : id !== null)) {
     return NextResponse.json({ message: 'Recurso o identificador inválido.' }, { status: 400 });
   }
@@ -38,9 +41,10 @@ async function forward(request: NextRequest, { params }: Context, method: Method
   try {
     const { data, status } = await conjuntoApi.request({
       method,
-      url: '/' + resource + (id ? '/' + id : ''),
+      url: '/' + resource + (preview ? '/siguiente-codigo' : id ? '/' + id : ''),
       data: body,
-      params: method === 'GET' ? { pagina: request.nextUrl.searchParams.get('pagina') ?? '1', tamano: 100 } : undefined,
+      params: preview ? { conjuntoId }
+        : method === 'GET' ? { pagina: request.nextUrl.searchParams.get('pagina') ?? '1', tamano: 100 } : undefined,
       ...bearer(token),
     });
     return NextResponse.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });

@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 public record ManzanaSolicitud(
         @NotNull UUID conjuntoId,
         UUID etapaId,
-        @NotBlank @Size(max = 40) String codigo,
+        @Size(max = 40) String codigo,
         @Size(max = 150) String nombre,
         @Size(max = 700) String descripcion,
         EstadoRegistro estado

@@ -6,6 +6,7 @@ export const conjuntoSections = {
   'gestion-manzanas': 'Gestión de manzanas',
   'gestion-viviendas': 'Gestión de viviendas',
   'gestion-bloques-torres': 'Gestión de bloques y torres',
+  inactivos: 'Inactivos',
 } as const;
 
 export type ConjuntoSection = keyof typeof conjuntoSections;

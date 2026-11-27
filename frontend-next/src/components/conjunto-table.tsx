@@ -14,9 +14,9 @@ function searchRow(row: ConjuntoRow) {
   return Object.entries(row).filter(([key]) => !/id$|At$|^version$/i.test(key)).map(([, value]) => value).join(' ');
 }
 
-export function ConjuntoTable({ resource, rows, context = {}, title, onSave }: {
+export function ConjuntoTable({ resource, rows, context = {}, title, onSave, inactive = false, etapaCodigo }: {
   resource: ConjuntoResource; rows: ConjuntoRow[]; context?: Fields; title?: string;
-  onSave: SaveConjunto;
+  onSave?: SaveConjunto; inactive?: boolean; etapaCodigo?: string;
 }) {
   const definition = conjuntoForms[resource];
   const table = useTableControls(rows, searchRow);
@@ -35,7 +35,7 @@ export function ConjuntoTable({ resource, rows, context = {}, title, onSave }: {
         <InputText type="search" placeholder="Buscar en la tabla" value={table.query}
           onChange={(event: ChangeEvent<HTMLInputElement>) => table.setQuery(event.target.value)} />
       </label>
-      {resource !== 'conjuntos' && <ConjuntoIcon label={'Nuevo registro en ' + heading} icon="pi-plus"
+      {onSave && !inactive && resource !== 'conjuntos' && <ConjuntoIcon label={'Nuevo registro en ' + heading} icon="pi-plus"
         onClick={() => open({ type: 'create' })} />}
     </div>
     <DataTable.Root data={table.rows} dataKey="id">
@@ -51,10 +51,12 @@ export function ConjuntoTable({ resource, rows, context = {}, title, onSave }: {
               <DataTable.Cell className="table-actions"><div className="role-actions">
                 <ConjuntoIcon label={'Ver información de ' + (item.codigo ?? item.numeroNivel)} icon="pi-eye"
                   onClick={() => open({ type: 'view', row: item })} />
-                <ConjuntoIcon label={'Editar ' + (item.codigo ?? item.numeroNivel)} icon="pi-pencil"
+                {onSave && inactive && <ConjuntoIcon label={'Habilitar ' + item.codigo} icon="pi-check"
+                  onClick={() => open({ type: 'activate', row: item })} />}
+                {onSave && !inactive && <><ConjuntoIcon label={'Editar ' + (item.codigo ?? item.numeroNivel)} icon="pi-pencil"
                   onClick={() => open({ type: 'edit', row: item })} />
                 <ConjuntoIcon label={'Desactivar ' + (item.codigo ?? item.numeroNivel)} icon="pi-ban" danger
-                  disabled={item.estado === 'INACTIVO'} onClick={() => open({ type: 'deactivate', row: item })} />
+                  disabled={item.estado === 'INACTIVO'} onClick={() => open({ type: 'deactivate', row: item })} /></>}
               </div></DataTable.Cell>
             </DataTable.Row> : <DataTable.Row><DataTable.Cell colSpan={columns.length + 1}>No hay registros.</DataTable.Cell></DataTable.Row>}
           </DataTable.TBody>
@@ -65,6 +67,6 @@ export function ConjuntoTable({ resource, rows, context = {}, title, onSave }: {
       options={sizes.map(size => ({ value: String(size), label: String(size) }))} value={String(table.size)}
       onChange={value => table.setSize(Number(value))} />} />
     {operation && <ConjuntoRecordDialog resource={resource} context={context} operation={operation}
-      onSave={onSave} onClose={() => setOperation(undefined)} />}
+      etapaCodigo={etapaCodigo} onSave={onSave} onClose={() => setOperation(undefined)} />}
   </section>;
 }
