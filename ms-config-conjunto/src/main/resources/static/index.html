@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuración de conjuntos</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f1f5f9;
+            color: #17263b;
+            font-family: system-ui, sans-serif;
+        }
+        main {
+            margin: 1rem;
+            padding: clamp(1.5rem, 6vw, 3rem);
+            border: 1px solid #d8e1ec;
+            border-radius: 1rem;
+            background: #fff;
+            text-align: center;
+        }
+        h1 { margin: 0 0 .75rem; }
+        p { margin: 0 0 1.5rem; }
+        nav { margin-top: 2rem; text-align: left; }
+        h2 { font-size: 1.125rem; }
+        ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+            gap: .75rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        nav a {
+            display: block;
+            padding: .65rem .8rem;
+            border: 1px solid #d8e1ec;
+            border-radius: .5rem;
+            color: #174a94;
+        }
+        nav a:hover { background: #f1f5f9; }
+        .swagger-link {
+            display: inline-block;
+            padding: .75rem 1.25rem;
+            border-radius: .5rem;
+            background: #1756b8;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .swagger-link:hover { background: #123f87; }
+        a:focus-visible { outline: 3px solid #1756b8; outline-offset: 4px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Bienvenido a Configuración de conjuntos</h1>
+        <p>Para consultar la API, abre Swagger UI y autoriza un token de una cuenta con el rol GESTOR_CONJUNTO o ADMIN.</p>
+        <a class="swagger-link" href="./swagger-ui/index.html">Abrir Swagger UI</a>
+        <nav aria-labelledby="endpoints-title">
+            <h2 id="endpoints-title">Endpoints de consulta</h2>
+            <ul>
+                <li><a href="./api/v1/conjuntos">Conjuntos habitacionales</a></li>
+                <li><a href="./api/v1/etapas">Etapas</a></li>
+                <li><a href="./api/v1/manzanas">Manzanas</a></li>
+                <li><a href="./api/v1/bloques">Bloques</a></li>
+                <li><a href="./api/v1/pisos">Pisos</a></li>
+                <li><a href="./api/v1/unidades">Unidades inmobiliarias</a></li>
+                <li><a href="./api/v1/areas-comunes">Áreas comunes</a></li>
+                <li><a href="./api/v1/anexos">Anexos</a></li>
+                <li><a href="./api/v1/asignaciones-anexos">Asignaciones de anexos</a></li>
+                <li><a href="./api/v1/titularidades">Titularidades</a></li>
+                <li><a href="./api/v1/ocupaciones">Ocupaciones</a></li>
+            </ul>
+        </nav>
+    </main>
+</body>
+</html>

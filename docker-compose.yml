@@ -1,29 +1,165 @@
+# Entorno local. Arranque: docker compose up -d --build
+# Siembra de usuarios bajo demanda: docker compose run --rm users-seed
+name: complexivo-isoj
+
+x-users-db: &users-db
+  POSTGRES_DB: ${USERS_DB_NAME:-user_db}
+  POSTGRES_USER: ${USERS_DB_USER:-user_app}
+  POSTGRES_PASSWORD: ${USERS_DB_PASSWORD:-LocalUsersDb_ChangeMe}
+
+x-products-db: &products-db
+  POSTGRES_DB: ${PRODUCT_DB_NAME:-product_db}
+  POSTGRES_USER: ${PRODUCT_DB_USER:-product_user}
+  POSTGRES_PASSWORD: ${PRODUCT_DB_PASSWORD:-LocalProductsDb_ChangeMe}
+
+x-conjuntos-db: &conjuntos-db
+  POSTGRES_DB: ${CONJUNTO_DB_NAME:-conjuntos_db}
+  POSTGRES_USER: ${CONJUNTO_DB_USER:-conjuntos_user}
+  POSTGRES_PASSWORD: ${CONJUNTO_DB_PASSWORD:-LocalConjuntosDb_ChangeMe}
+
+x-postgres-healthcheck: &postgres-healthcheck
+  test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+  interval: 5s
+  timeout: 3s
+  retries: 12
+
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: ms-config-conjunto-postgres
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_DB: ${DB_NAME:-conjuntos_db}
-      POSTGRES_USER: ${DB_USERNAME:-conjuntos_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Debe configurar DB_PASSWORD}
-
-    ports:
-      - "127.0.0.1:${DB_PORT:-5433}:5432"
-
+  users-db:
+    image: postgres:18-alpine
+    environment: *users-db
+    healthcheck: *postgres-healthcheck
     volumes:
-      - postgres_conjunto_data:/var/lib/postgresql/data
+      - users-data:/var/lib/postgresql
 
+  ms-users-nestjs:
+    image: complexivo-isoj/ms-users-nestjs:local
+    build:
+      context: ./ms-users-nestjs
+      dockerfile: Dockerfile
+    env_file: &users-env-file
+      - ./ms-users-nestjs/.env
+    environment: &users-environment
+      PORT: "3001"
+      DB_HOST: users-db
+      DB_PORT: "5432"
+      DB_DATABASE: ${USERS_DB_NAME:-user_db}
+      DB_USERNAME: ${USERS_DB_USER:-user_app}
+      DB_PASSWORD: ${USERS_DB_PASSWORD:-LocalUsersDb_ChangeMe}
+      DB_SSL: "false"
+    ports:
+      - "127.0.0.1:${USERS_HTTP_PORT:-3001}:3001"
+    depends_on:
+      users-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  users-seed:
+    image: complexivo-isoj/ms-users-nestjs:local
+    profiles: ["seed"]
+    env_file: *users-env-file
+    environment: *users-environment
+    command: ["node", "dist/database/seed.js"]
+    depends_on:
+      ms-users-nestjs:
+        condition: service_healthy
+
+  frontend-next:
+    build:
+      context: ./frontend-next
+      dockerfile: Dockerfile
+    environment:
+      USERS_API_URL: http://ms-users-nestjs:3001/api/v1
+      CONJUNTO_API_URL: http://ms-config-conjunto:8080/api/v1
+    ports:
+      - "127.0.0.1:${FRONTEND_HTTP_PORT:-3000}:3000"
+    depends_on:
+      ms-users-nestjs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  conjuntos-db:
+    image: postgres:17-alpine
+    environment: *conjuntos-db
+    healthcheck: *postgres-healthcheck
+    volumes:
+      - conjuntos-data:/var/lib/postgresql/data
+
+  ms-config-conjunto:
+    build:
+      context: ./ms-config-conjunto
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://conjuntos-db:5432/${CONJUNTO_DB_NAME:-conjuntos_db}
+      SPRING_DATASOURCE_USERNAME: ${CONJUNTO_DB_USER:-conjuntos_user}
+      SPRING_DATASOURCE_PASSWORD: ${CONJUNTO_DB_PASSWORD:-LocalConjuntosDb_ChangeMe}
+      SPRING_JPA_SHOW_SQL: "false"
+      APP_SECURITY_USERS_ME_URL: http://ms-users-nestjs:3001/api/v1/auth/me
+    ports:
+      - "127.0.0.1:${CONJUNTO_HTTP_PORT:-8080}:8080"
+    depends_on:
+      conjuntos-db:
+        condition: service_healthy
+      ms-users-nestjs:
+        condition: service_healthy
     healthcheck:
       test:
-        - CMD-SHELL
-        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080;
+          printf 'GET /swagger-ui/index.html HTTP/1.0\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ "$$status" == *" 200 "* ]]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 8
+      start_period: 15s
+
+  products-db:
+    profiles: ["productos"]
+    image: postgres:16-alpine
+    environment: *products-db
+    healthcheck: *postgres-healthcheck
+    volumes:
+      - products-data:/var/lib/postgresql/data
+
+  product-service:
+    profiles: ["productos"]
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: products-db
+      DB_PORT: "5432"
+      DB_NAME: ${PRODUCT_DB_NAME:-product_db}
+      DB_USER: ${PRODUCT_DB_USER:-product_user}
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD:-LocalProductsDb_ChangeMe}
+      ENABLE_SEED: ${PRODUCT_ENABLE_SEED:-true}
+      USER_SERVICE_URL: http://ms-users-nestjs:3001
+      USER_SERVICE_AUTH_ME_PATH: /api/v1/auth/me
+    ports:
+      - "127.0.0.1:${PRODUCT_HTTP_PORT:-8000}:8000"
+    depends_on:
+      products-db:
+        condition: service_healthy
+      ms-users-nestjs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
 
 volumes:
-  postgres_conjunto_data:
-    driver: local
+  users-data:
+  conjuntos-data:
+  products-data:
