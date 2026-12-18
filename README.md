@@ -1,6 +1,6 @@
 # Complexivo ISOJ
 
-El [Docker Compose de la raíz](docker-compose.yml) levanta `ms-users-nestjs`, `ms-config-conjunto` y `frontend-next`. Gestión de Conjuntos y el frontend se conectan a usuarios por la red interna de Docker. Cada API usa su propia base PostgreSQL con un volumen persistente.
+El [Docker Compose de la raíz](docker-compose.yml) levanta `ms-users-nestjs`, `ms-config-conjunto` y `gestion-conjuntos`. Gestión de Conjuntos y el frontend se conectan a usuarios por la red interna de Docker. Cada API usa su propia base PostgreSQL con un volumen persistente.
 
 ## Levantar los servicios
 
@@ -51,21 +51,36 @@ Envía `POST /api/v1/auth/login` al servicio de usuarios con el cuerpo JSON de l
 
 ## Usuarios y roles de prueba
 
-`docker compose run --rm users-seed` carga estas cuentas. Puedes usar el nombre de usuario o el correo como `identifier`. Consulta la contraseña de prueba en el [script de siembra](ms-users-nestjs/src/database/seed.ts).
+Accede al [frontend](http://localhost:3000) con el usuario o correo de cualquiera de las cuentas siguientes. Las contraseñas son las iniciales definidas en los scripts de siembra.
 
-| Usuario | Correo | Roles asignados |
-| --- | --- | --- |
-| `jperez` | `jperez@example.com` | `ADMIN` |
-| `mgomez` | `mgomez@example.com` | `CLIENTE` |
-| `cvega` | `cvega@example.com` | `CLIENTE`, `OPERADOR` |
-| `amendoza` | `amendoza@example.com` | `OPERADOR` |
-| `lcastro` | `lcastro@example.com` | `CLIENTE` |
+- Cuentas base: `docker compose run --rm users-seed`.
+- Cuentas de demostración del conjunto: `.\scripts\seed-demo.ps1` (desde PowerShell, en la raíz del proyecto).
+
+| Usuario | Correo | Contraseña inicial | Rol(es) | Perfil de prueba |
+| --- | --- | --- | --- | --- |
+| `jperez` | `jperez@example.com` | `ClaveSegura2026!` | `ADMIN` | Administrador del sistema |
+| `mgomez` | `mgomez@example.com` | `ClaveSegura2026!` | `CLIENTE` | Cliente |
+| `cvega` | `cvega@example.com` | `ClaveSegura2026!` | `CLIENTE`, `OPERADOR` | Cliente y operador |
+| `amendoza` | `amendoza@example.com` | `ClaveSegura2026!` | `OPERADOR` | Operador |
+| `lcastro` | `lcastro@example.com` | `ClaveSegura2026!` | `CLIENTE` | Cliente |
+| `demo.admin` | `demo.admin@example.test` | `DemoArupos2026!` | `ADMIN` | Administrador de demostración |
+| `demo.gestor` | `demo.gestor@example.test` | `DemoArupos2026!` | `GESTOR_CONJUNTO` | Gestor de estructura y residentes |
+| `demo.propietario` | `demo.propietario@example.test` | `DemoArupos2026!` | `RESIDENTE` | Propietario: A-01, A-02 (50 %) y A-03 |
+| `demo.copropietario` | `demo.copropietario@example.test` | `DemoArupos2026!` | `RESIDENTE` | Copropietario y mandatario: A-02 (50 %) |
+| `demo.arrendatario` | `demo.arrendatario@example.test` | `DemoArupos2026!` | `RESIDENTE` | Arrendatario: A-03 |
+| `demo.residente` | `demo.residente@example.test` | `DemoArupos2026!` | `RESIDENTE` | Residente: B-01 y BL-A-101 |
+
+**Uso exclusivo en desarrollo.** Para las cuentas `demo.*`, la variable `DEMO_PASSWORD` permite cambiar la contraseña antes de la primera siembra. Volver a sembrar estas cuentas no restablece sus contraseñas existentes. No utilizar estas credenciales en producción.
+
+### Roles y permisos
 
 | Rol | Permisos |
 | --- | --- |
-| `ADMIN` | Administra usuarios, roles, módulos y sus asignaciones. También administra los recursos de Gestión de Conjuntos. |
+| `ADMIN` | Administra usuarios, roles, módulos y sus asignaciones, así como los recursos de Gestión de Conjuntos. |
 | `OPERADOR` | Consulta usuarios, roles, módulos y sus asignaciones. |
 | `CLIENTE` | Accede a su perfil y a los módulos asignados a su rol. |
+| `GESTOR_CONJUNTO` | Administra la estructura del conjunto, viviendas, titulares, ocupantes, vehículos y anexos, sin administrar usuarios ni roles. |
+| `RESIDENTE` | Consulta su perfil y la información de sus viviendas con titularidad u ocupación vigente, incluidos vehículos propios y anexos asignados. |
 
 ## Acceso a Gestión de conjuntos
 
@@ -313,3 +328,35 @@ Usa el mismo endpoint para crear un hijo. Sustituye `padreId` por el ID del men�
 ```
 
 Los `GET` y `DELETE` de menús se envían sin cuerpo. La API rechaza ciclos y padres de otro módulo. `GET /api/v1/menus/mis-roles` devuelve `items` anidados para los módulos y menús activos asignados a los roles del usuario autenticado.
+
+## SGC-HU-02 | Copropietarios y viviendas
+
+Interfaz: `/conjunto/residentes` (roles `ADMIN` y `GESTOR_CONJUNTO`), accesible también desde cada unidad del plano. Usa usuarios existentes del servicio NestJS, mediante `GET /api/v1/users/directorio-residentes` (paginado) y `GET /api/v1/users/directorio-residentes/{id}` (validación de usuario activo).
+
+API de negocio (`/api/v1/residentes/unidades/{unidadId}`):
+
+- `GET` consulta el historial de propietarios, ocupaciones, anexos, vehículos y visitas.
+- `POST /titulares` registra la titularidad inicial o completa su porcentaje hasta 100 %; `PUT /titulares/{id}/mandatario` designa al representante.
+- `POST /transferencias` reemplaza la titularidad vigente en una transacción, conserva el historial y verifica la solvencia.
+- `POST /ocupaciones`, `/vehiculos`, `/anexos`, `/visitas` registran las relaciones; `POST /{recurso}/{id}/cierre` las desactiva con motivo. Las ocupaciones vencidas y sus vehículos se cierran automáticamente al ejecutar la tarea horaria.
+- Los endpoints antiguos `/titularidades`, `/ocupaciones` y `/asignaciones-anexos` mantienen las consultas; las mutaciones se realizan por el nuevo servicio de negocio, para no eludir controles ni perder historial.
+
+### Dependencia financiera
+
+No se presume un saldo cero. La transferencia, el alta de arriendo y la baja de ocupación requieren una respuesta positiva del futuro servicio de cartera. Configurar `FINANZAS_SOLVENCIA_URL` con una URL interna de consulta que contenga `{unidadId}`. Debe aceptar el token del solicitante y retornar, solo después de consultar las obligaciones reales, un JSON con: `unidadId` (UUID), `alDia` (booleano), `saldoPendiente` (decimal) y `fechaConsulta` (fecha ISO del día en Ecuador). Una URL ausente, una llamada fallida, un saldo distinto de cero o una respuesta incoherente bloquean la operación. No se incluye un servicio financiero simulado.
+
+Los contratos se registran por referencia y fechas, sin almacenamiento documental. La consulta de usuarios reutiliza las identidades existentes y los roles actuales de administración; el aislamiento por conjunto y la gestión de obligaciones continúan siendo dependencias transversales de HU-13 y HU-04.
+
+Pruebas de negocio: `mvn -o -Dtest=ResidenciaServiceTest test` en `ms-config-conjunto`.
+
+## Portal del residente y datos de prueba
+
+El rol `RESIDENTE` sirve para propietarios, copropietarios y ocupantes (incluidos arrendatarios). La pantalla `/residente` muestra exclusivamente las unidades con titularidad u ocupación vigente del UUID autenticado, su porcentaje, mandatario, contrato, responsabilidad de expensas, vehículos propios y anexos de la vivienda. No se exponen los datos personales de otros copropietarios ni de visitantes. El rol no autoriza las API administrativas. Al registrar una nueva titularidad u ocupación mediante HU-02, se concede únicamente el rol de consulta `RESIDENTE`; el usuario vuelve a iniciar sesión para actualizar sus roles. La eliminación de una relación deja al perfil sin acceso a esa vivienda, aunque conserve su rol.
+
+Para inicializar el módulo y sus menús sin crear cuentas de prueba: `docker compose run --rm users-seed node dist/database/seed.js --portal-residente`.
+
+### Demostración aislada
+
+Ejecutar desde la raíz `./scripts/seed-demo.ps1` (o `-SkipBuild` si la versión actualizada ya está levantada). La siembra crea un conjunto ficticio `DEMO-ARUPOS` separado de Los Arupos, con diez unidades, etapas, manzanas, edificios, pisos, anexos, áreas comunes y relaciones actuales e históricas. No reinicia contraseñas existentes ni sobreescribe viviendas. Consulta las seis cuentas demo y sus credenciales en [Usuarios y roles de prueba](#usuarios-y-roles-de-prueba).
+
+Los contratos del conjunto demo son fixtures para probar la visualización, no verificaciones reales de solvencia. Los módulos financieros y demás historias de usuario aún pendientes no tienen datos ficticios que simulen funcionalidad inexistente.

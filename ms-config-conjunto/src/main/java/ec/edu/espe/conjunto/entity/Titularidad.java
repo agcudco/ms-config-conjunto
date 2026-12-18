@@ -31,4 +31,10 @@ public class Titularidad extends BaseEntity {
 
     @Column(name = "fecha_fin")
     private LocalDate fechaFin;
+
+    @Column(name = "mandatario")
+    private Boolean mandatario = false;
+
+    @Column(name = "motivo_cierre", length = 500)
+    private String motivoCierre;
 }

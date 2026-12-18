@@ -26,4 +26,7 @@ public class AsignacionAnexo extends BaseEntity {
 
     @Column(name = "fecha_fin")
     private LocalDate fechaFin;
+
+    @Column(name = "motivo_cierre", length = 500)
+    private String motivoCierre;
 }

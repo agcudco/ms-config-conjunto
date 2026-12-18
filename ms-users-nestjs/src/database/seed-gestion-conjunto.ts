@@ -10,6 +10,9 @@ const sections = [
   ['Gestión de viviendas', 'pi pi-home', 'gestion-viviendas'],
   ['Gestión de bloques y torres', 'pi pi-building', 'gestion-bloques-torres'],
   ['Inactivos', 'pi pi-ban', 'inactivos'],
+  ['Pisos y niveles', 'pi pi-bars', 'gestion-pisos'],
+  ['Áreas comunes', 'pi pi-sun', 'gestion-areas'],
+  ['Parqueaderos y bodegas', 'pi pi-car', 'gestion-anexos'],
 ] as const;
 
 export async function seedGestionConjunto(dataSource: DataSource, roleId: string) {

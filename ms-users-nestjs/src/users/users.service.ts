@@ -178,6 +178,32 @@ export class UsersService {
     return { total, activos, inactivos: total - activos, recientes };
   }
 
+  async directorioResidentes({ page, limit }: PaginationQueryDto) {
+    const [data, total] = await this.usersRepository.findAndCount({
+      select: { id: true, cedula: true, nombres: true, apellidos: true, email: true, telefono: true, estado: true, fechaEliminacion: true },
+      withDeleted: true, order: { apellidos: 'ASC', nombres: 'ASC', id: 'ASC' }, skip: (page - 1) * limit, take: limit,
+    });
+    return { data: data.map(({ fechaEliminacion, ...user }) => ({ ...user, estado: user.estado && !fechaEliminacion })), meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
+  async residente(id: string) {
+    const user = await this.usersRepository.findOne({
+      where: { id, estado: true, fechaEliminacion: IsNull() }, select: { id: true, estado: true },
+    });
+    if (!user) throw new NotFoundException('Usuario activo no encontrado');
+    return user;
+  }
+
+  async habilitarPortal(id: string) {
+    await this.usersRepository.manager.transaction(async manager => {
+      const user = await manager.findOne(User,{where:{id,estado:true,fechaEliminacion:IsNull()},lock:{mode:'pessimistic_write'}});
+      if (!user) throw new NotFoundException('Usuario activo no encontrado');
+      const role = await manager.findOne(Role,{where:{rol:'RESIDENTE',estado:true,fechaEliminacion:IsNull()}});
+      if (!role) throw new ConflictException('El portal RESIDENTE todavía no está configurado');
+      await manager.getRepository(UserRole).upsert({userId:id,roleId:role.id,estado:true},['userId','roleId']);
+    });
+  }
+
   async recordLogin(id: string, tokenVersion: number) {
     const result = await this.usersRepository.update(
       { id, tokenVersion, estado: true, fechaEliminacion: IsNull() },

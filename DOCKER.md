@@ -20,7 +20,7 @@ Compose carga el `.env` de usuarios al iniciar el contenedor y configura la cone
 Compose usa el `Dockerfile` de cada microservicio y asigna las etiquetas que necesita para el arranque.
 
 ```powershell
-docker compose build ms-users-nestjs ms-config-conjunto frontend-next
+docker compose build ms-users-nestjs ms-config-conjunto gestion-conjuntos
 ```
 
 Para construir directamente con Docker, usa las mismas etiquetas del Compose de la raíz.
@@ -28,7 +28,7 @@ Para construir directamente con Docker, usa las mismas etiquetas del Compose de 
 ```powershell
 docker build -t complexivo-isoj/ms-users-nestjs:local ./ms-users-nestjs
 docker build -t complexivo-isoj-ms-config-conjunto:latest ./ms-config-conjunto
-docker build -t complexivo-isoj-frontend-next:latest ./frontend-next
+docker build -t complexivo-isoj-gestion-conjuntos:latest ./gestion-conjuntos
 ```
 
 ## 3. Levantar el Compose
@@ -42,7 +42,7 @@ docker compose ps
 
 Para construir y levantar todo en un solo paso, usa `docker compose up -d --build --wait`.
 
-Puedes comprobar los servicios en [Usuarios](http://localhost:3001/api/v1/health), [Swagger de Conjuntos](http://localhost:8080/swagger-ui/index.html) y el [frontend](http://localhost:3000). El [README](README.md) reúne los endpoints, los permisos y los cuerpos de ejemplo.
+Puedes comprobar los servicios en [Usuarios](http://localhost:3001/api/v1/health), [Swagger de Conjuntos](http://localhost:8080/swagger-ui/index.html) y el [frontend](http://localhost:3002). El [README](README.md) reúne los endpoints, los permisos y los cuerpos de ejemplo.
 
 ## 4. Cargar datos de prueba
 
@@ -52,8 +52,8 @@ Gestión de Conjuntos registra Los Arupos al iniciar. La siembra de usuarios reu
 docker compose run --rm users-seed
 ```
 
-Abre el frontend en [http://localhost:3000](http://localhost:3000). Inicia sesión con el administrador de prueba y selecciona **ADMIN** para entrar en **Administración**. La siembra configura los menús de usuarios, roles, módulos y sus relaciones. Puedes cambiar el puerto del frontend con `FRONTEND_HTTP_PORT`.
+Abre el frontend en [http://localhost:3002](http://localhost:3002). Inicia sesión con el administrador de prueba y selecciona **ADMIN** para entrar en **Administración**. La siembra configura los menús de usuarios, roles, módulos y sus relaciones.
 
 ## 5. Consultar registros y detener los servicios
 
-Consulta los registros con `docker compose logs --tail 100 ms-users-nestjs ms-config-conjunto frontend-next`. Ejecuta `docker compose down` para detener los contenedores y conservar los volúmenes de PostgreSQL.
+Consulta los registros con `docker compose logs --tail 100 ms-users-nestjs ms-config-conjunto gestion-conjuntos`. Ejecuta `docker compose down` para detener los contenedores y conservar los volúmenes de PostgreSQL.

@@ -45,3 +45,64 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Plantilla original de referencia (el frontend utilizado es frontend/)
+/avalon-react-10.1.0/
+/avalon-react-10.1.0.zip
+
+# Cache y herramientas de Node.js / Next.js
+.pnp.*
+.pnp/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.pnpm-store/
+.turbo/
+.vercel/
+.cache/
+.eslintcache
+.vite/
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+*.lcov
+
+# Java / Spring Boot
+.gradle/
+.apt_generated/
+.sts4-cache/
+*.class
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# Credenciales locales, llaves y almacenes de certificados
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+/secrets/
+
+# Docker: datos persistentes, copias y configuracion local
+/docker-data/
+/.volumes/
+/backups/
+*.dump
+*.sql.gz
+docker-compose.local.yml
+docker-compose.local.yaml
+compose.local.yml
+compose.local.yaml
+
+# Archivos auxiliares de edicion y ejecucion
+*.swp
+*.swo
+*~
+~$*
+*.tmp
+*.bak

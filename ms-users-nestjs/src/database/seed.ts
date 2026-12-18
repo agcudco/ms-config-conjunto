@@ -9,6 +9,7 @@ import {
 import * as argon2 from 'argon2';
 import { seedAdministracion } from './seed-administracion.js';
 import { seedGestionConjunto } from './seed-gestion-conjunto.js';
+import { seedPortalResidente, seedResidentesDemo } from './seed-portal-residente.js';
 
 import {
   DataSource,
@@ -45,6 +46,7 @@ const rolesSeed = [
   'CLIENTE',
   'OPERADOR',
   'GESTOR_CONJUNTO',
+  'RESIDENTE',
 ] as const;
 
 /*
@@ -644,6 +646,12 @@ async function seed(): Promise<void> {
         DataSource,
       );
 
+    if (process.argv.includes('--residentes-demo')) {
+      await seedResidentesDemo(dataSource);
+      logger.log('Datos de prueba de residentes creados; no se restablecieron claves existentes.');
+      return;
+    }
+
     /*
      * ========================================================
      * REPOSITORIOS
@@ -654,6 +662,12 @@ async function seed(): Promise<void> {
       dataSource.getRepository(
         Role,
       );
+
+    if (process.argv.includes('--portal-residente')) {
+      const role = await createOrGetRole(roleRepository, 'RESIDENTE');
+      await seedPortalResidente(dataSource, role.id);
+      return;
+    }
 
     if (process.argv.includes('--gestion-conjunto')) {
       const role = await createOrGetRole(roleRepository, 'GESTOR_CONJUNTO');
@@ -718,6 +732,8 @@ async function seed(): Promise<void> {
     const gestor = roles.get('GESTOR_CONJUNTO');
     if (!gestor) throw new Error('No se encontró el rol GESTOR_CONJUNTO');
     await seedGestionConjunto(dataSource, gestor.id);
+    const residente = roles.get('RESIDENTE');
+    if (residente) await seedPortalResidente(dataSource,residente.id);
     logger.log('Módulo Administración y menús disponibles para ADMIN');
 
     /*

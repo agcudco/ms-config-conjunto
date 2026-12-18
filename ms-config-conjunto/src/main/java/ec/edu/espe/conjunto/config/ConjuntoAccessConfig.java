@@ -65,7 +65,8 @@ public class ConjuntoAccessConfig implements WebMvcConfigurer {
                 response.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
                 return false;
             }
-            if (user.roles().contains("GESTOR_CONJUNTO") || user.roles().contains("ADMIN")) {
+            if (autorizado(user.roles(),request.getMethod(),request.getRequestURI().substring(request.getContextPath().length()))) {
+                request.setAttribute("usuarioAutenticado", user.userId());
                 return true;
             }
 
@@ -81,4 +82,10 @@ public class ConjuntoAccessConfig implements WebMvcConfigurer {
     }
 
     public record CurrentUser(String userId, List<String> roles) {}
+
+    static boolean autorizado(List<String> roles,String method,String path) {
+        if (roles.contains("GESTOR_CONJUNTO") || roles.contains("ADMIN")) return true;
+        // Explicit allowlist: a resident must never reach the management or directory endpoints.
+        return roles.contains("RESIDENTE") && "GET".equals(method) && "/api/v1/mi-residencia".equals(path);
+    }
 }

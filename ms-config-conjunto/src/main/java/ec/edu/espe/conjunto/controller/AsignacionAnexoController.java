@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Asignaciones de anexos")
 @RestController
 @RequestMapping("/api/v1/asignaciones-anexos")
-public class AsignacionAnexoController extends CrudController<AsignacionAnexoSolicitud, AsignacionAnexoRespuesta> {
+public class AsignacionAnexoController extends ConsultaController<AsignacionAnexoSolicitud, AsignacionAnexoRespuesta> {
     public AsignacionAnexoController(AsignacionAnexoService service) {
         super(service);
     }

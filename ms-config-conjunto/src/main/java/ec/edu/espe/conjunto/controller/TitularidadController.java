@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Titularidades")
 @RestController
 @RequestMapping("/api/v1/titularidades")
-public class TitularidadController extends CrudController<TitularidadSolicitud, TitularidadRespuesta> {
+public class TitularidadController extends ConsultaController<TitularidadSolicitud, TitularidadRespuesta> {
     public TitularidadController(TitularidadService service) {
         super(service);
     }

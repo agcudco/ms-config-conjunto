@@ -33,4 +33,13 @@ public class Ocupacion extends BaseEntity {
 
     @Column(name = "fecha_fin")
     private LocalDate fechaFin;
+
+    @Column(name = "contrato", length = 200)
+    private String contrato;
+
+    @Column(name = "responsable_expensas_id")
+    private UUID responsableExpensasId;
+
+    @Column(name = "motivo_cierre", length = 500)
+    private String motivoCierre;
 }

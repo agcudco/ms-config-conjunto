@@ -66,6 +66,25 @@ export class UsersController {
     return this.usersService.getDashboard();
   }
 
+  @Get('directorio-residentes')
+  @Roles('ADMIN', 'GESTOR_CONJUNTO')
+  directorioResidentes(@Query() pagination: PaginationQueryDto) {
+    return this.usersService.directorioResidentes(pagination);
+  }
+
+  @Get('directorio-residentes/:id')
+  @Roles('ADMIN', 'GESTOR_CONJUNTO')
+  residente(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.usersService.residente(id);
+  }
+
+  @Post('directorio-residentes/:id/portal')
+  @Roles('ADMIN', 'GESTOR_CONJUNTO')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  habilitarPortal(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.usersService.habilitarPortal(id);
+  }
+
   @Get('cedula/:cedula')
   @Roles('ADMIN', 'OPERADOR')
   findByCedula(
