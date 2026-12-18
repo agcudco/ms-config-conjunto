@@ -1,0 +1,60 @@
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.selector { flex: 1 1 15rem; max-width: 30rem; min-width: 0; }
+.selector label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .35rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .65rem; margin-bottom: 1.25rem; }
+.stat { padding: .85rem .65rem; border: 1px solid var(--surface-border); border-radius: .7rem; display: flex; align-items: center; gap: .55rem; min-width: 0; background: var(--surface-card); }
+.stat > i { color: var(--primary-color); font-size: 1.15rem; }
+.stat strong { display: block; font-size: 1.4rem; line-height: 1.15; }
+.stat span { display: block; color: var(--text-color-secondary); font-size: .8rem; }
+.canvas { background: #e4ebe2; color: #233c35; padding: 1.15rem; border: 1px solid #b9c9ba; border-radius: 1rem; background-image: radial-gradient(#b8c9bb 0.7px, transparent 0.7px); background-size: 16px 16px; }
+.mapHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; margin-bottom: 1rem; }
+.mapHeader button { display: flex; gap: .5rem; align-items: center; background: #fff; color: #244939; font: inherit; font-weight: 700; border: 1px solid #b5c8b8; padding: .7rem; border-radius: .65rem; cursor: pointer; text-align: left; }
+.mapHeader > span { color: #405e51; font-size: .85rem; }
+.site { background: #d4ded1; border: 2px dashed #8fa895; border-radius: .9rem; padding: .9rem; }
+.zoneGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.tile { min-width: 0; border: 1px solid var(--tile-border); border-radius: .65rem; background: var(--tile-bg); color: var(--tile-text); overflow: hidden; }
+.containerTile { padding: .7rem; }
+.tileButton { width: 100%; display: flex; gap: .55rem; align-items: center; border: 0; text-align: left; padding: .65rem; border-radius: .4rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.tileButton:hover, .mapHeader button:hover { background: #ffffffb0; }
+.tileButton:focus-visible, .mapHeader button:focus-visible { outline: 2px solid #315fce; outline-offset: -2px; }
+.tileButton > i:last-child { margin-left: auto; opacity: .75; flex-shrink: 0; }
+.tileIcon { font-size: 1.35rem; width: 2.15rem; height: 2.15rem; display: grid; place-items: center; background: #ffffffa8; border-radius: .4rem; flex-shrink: 0; }
+.tileText { min-width: 0; display: flex; flex-direction: column; gap: .18rem; overflow-wrap: anywhere; }
+.tileText small { font-size: .72rem; font-weight: 500; }
+.tileText strong { font-size: .95rem; line-height: 1.25; }
+.childGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .6rem; padding-top: .6rem; }
+.childGrid > .containerTile { grid-column: auto / span 1; }
+.childGrid:has(> .manzana), .childGrid:has(> .bloque) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.conjunto, .etapa { --tile-bg: #eaf2e5; --tile-border: #82a77c; --tile-text: #244a33; }
+.manzana { --tile-bg: #f2ebd8; --tile-border: #c7ad76; --tile-text: #614819; }
+.bloque { --tile-bg: #dce9f6; --tile-border: #88a9cc; --tile-text: #254e78; }
+.piso { --tile-bg: #f1f5fa; --tile-border: #b0c4da; --tile-text: #36516f; padding: .35rem; }
+.unidad { --tile-bg: #fffdf8; --tile-border: #b7b6a9; --tile-text: #30423a; }
+.area { --tile-bg: #e2f2e6; --tile-border: #8ebc9c; --tile-text: #255b3b; }
+.anexo { --tile-bg: #eae6f5; --tile-border: #b4a3d5; --tile-text: #57417f; }
+.status { font-size: .68rem; font-weight: 650; border-radius: .25rem; display: inline-block; width: fit-content; padding: .17rem .35rem; }
+.available { color: #135c36; background: #d2f0dc; }
+.occupied { color: #214899; background: #dae5ff; }
+.maintenance { color: #854a0e; background: #ffebbd; }
+.inactive { color: #4b5563; background: #e5e7eb; }
+.legend { display: flex; flex-wrap: wrap; gap: .8rem 1rem; margin-top: 1rem; font-size: .75rem; }
+.legend span { display: flex; align-items: center; gap: .35rem; }
+.legend i { width: .9rem; height: .9rem; border: 1px solid currentColor; border-radius: .2rem; }
+.amenities { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #8fa895; }
+.amenities h3 { font-size: .95rem; margin: 0 0 .65rem; }
+.emptyTile { padding: .8rem; font-size: .8rem; text-align: center; opacity: .85; }
+.warning { border: 1px solid #e3b55a; padding: .8rem; border-radius: .5rem; margin: 0 0 1rem; color: #744210; background: #fff5d9; }
+.detailLink { display: flex; align-items: center; gap: .6rem; text-align: left; padding: .7rem; border: 1px solid var(--surface-border); border-radius: .5rem; color: var(--text-color); background: var(--surface-card); font: inherit; cursor: pointer; min-width: 0; }
+.detailLink:hover { background: var(--surface-hover); }
+.detailLink > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.detailLink strong, .detailLink small { display: block; }
+.detailLink small { color: var(--text-color-secondary); margin-top: .25rem; }
+.mapViewport { overflow: auto; max-width: 100%; border-radius: 1rem; scrollbar-color: #8da69a #e5ebe2; }
+.zoomControls { display: flex; align-items: center; gap: .2rem; border-radius: .6rem; padding: .18rem; border: 1px solid #b5c8b8; background: #fff; }
+.zoomControls button { border: none; border-radius: .35rem; box-shadow: none; padding: .45rem; min-width: 2rem; justify-content: center; }
+.zoomControls button:disabled { opacity: .4; cursor: not-allowed; }
+.floorPlan { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr)); gap: .6rem; padding: .75rem; border: 2px solid #a9b7ad; border-radius: .4rem; background: repeating-linear-gradient(45deg,#c9d0c9 0 10px,#d0d6ce 10px 20px); }
+.unitPlan { border: 2px solid #98aaa2; border-radius: .3rem; min-height: 90px; background: var(--surface-card); box-shadow: inset 0 0 0 3px var(--surface-border); }
+.unitPlan .status { color: inherit; }
+@media (max-width: 600px) { .canvas { padding: .55rem; } .site { padding: .55rem; } .containerTile { padding: .35rem; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

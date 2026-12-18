@@ -1,0 +1,31 @@
+@import './_variables';
+@import "./_mixins";
+@import "./_main";
+@import "./_topbar";
+@import "./_menu";
+@import "./_config";
+@import "./_content";
+@import "./_footer";
+@import "./_responsive";
+@import "./_utils";
+@import "./_typography";
+
+// Compact location selectors on the management screens.
+.location-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: .65rem .85rem;
+    .location-filter { min-width: 0; max-width: 320px; }
+    label { font-size: .85rem; margin-bottom: .3rem; }
+    label .pi { font-size: .8rem; }
+    .p-dropdown { height: 2.35rem; align-items: center; }
+    .p-dropdown-label { font-size: .85rem; padding: .45rem .65rem; }
+    .p-dropdown-trigger { width: 2rem; }
+    .p-dropdown-trigger-icon, .p-dropdown-clear-icon { width: .8rem; height: .8rem; }
+    .p-dropdown.p-dropdown-clearable .p-dropdown-label { padding-right: 3.4rem; }
+    .p-dropdown-clear-icon { right: 2.25rem; margin-top: -.4rem; }
+}
+@media (max-width: 480px) {
+    .location-filters { grid-template-columns: minmax(0, 1fr); }
+    .location-filters .location-filter { max-width: none; }
+}

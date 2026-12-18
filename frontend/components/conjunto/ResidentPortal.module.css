@@ -1,0 +1,24 @@
+.portal { min-width:0; }
+.welcome { display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem; }
+.summary { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;margin-bottom:1.25rem; }
+.summary > div { margin:0;display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;align-items:center; }
+.summary i { grid-row:span 2;color:var(--primary-color);font-size:1.7rem;background:var(--surface-100);border-radius:.7rem;padding:.8rem; }
+.summary strong { font-size:1.6rem;line-height:1.2; }
+.summary span { font-size:.9rem;color:var(--text-color-secondary); }
+.properties { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem; }
+.property { border:1px solid var(--surface-border);border-radius:.8rem;padding:1rem;display:flex;align-items:center;gap:.9rem;text-align:left;font:inherit;color:var(--text-color);background:var(--surface-card);cursor:pointer;min-height:7rem;min-width:0; }
+.property:hover,.property.selected { border-color:var(--primary-color);box-shadow:0 0 0 1px var(--primary-color);background:var(--surface-50); }
+.property:focus-visible { outline:2px solid var(--primary-color);outline-offset:3px; }
+.propertyIcon { display:grid;place-items:center;flex-shrink:0;width:3rem;height:3rem;border-radius:.75rem;background:var(--primary-color);color:var(--primary-color-text);font-size:1.6rem; }
+.propertyText { display:flex;flex:1;flex-direction:column;gap:.25rem;min-width:0;overflow-wrap:anywhere; }
+.propertyText small,.propertyText > span { color:var(--text-color-secondary);font-size:.8rem; }
+.propertyText strong { font-size:1.05rem; }
+.metrics { display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.75rem;margin:1.2rem 0; }
+.metrics > div { border:1px solid var(--surface-border);border-radius:.6rem;padding:.8rem; }
+.metrics span,.relationship span { display:block;font-size:.85rem;color:var(--text-color-secondary); }
+.metrics strong { display:block;font-size:1.2rem;margin-top:.35rem; }
+.sections { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem; }
+.sections section { background:var(--surface-50);border:1px solid var(--surface-border);padding:1rem;border-radius:.7rem; }
+.sections h3 { display:flex;align-items:center;gap:.5rem;font-size:1rem;margin:0 0 .8rem; }
+.relationship { display:flex;flex-direction:column;gap:.45rem;padding:.5rem 0; }
+.relationship :global(.p-tag) { align-self:flex-start; }

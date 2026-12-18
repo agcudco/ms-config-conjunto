@@ -1,0 +1,117 @@
+.landscape { position: relative; border-radius: 1rem; padding: 18px; color: #173d30; background: radial-gradient(circle at 15px 15px, #779950 0 5px, transparent 6px), radial-gradient(circle at 35px 35px, #9ab66b 0 6px, transparent 7px), linear-gradient(135deg,#a4be70,#7fa251); background-size: 50px 50px, 50px 50px, auto; box-shadow: inset 0 0 30px #355b3a45; }
+.perimeter { padding: 16px; border: 3px dashed #f6dafa; outline: 2px solid #84639c; border-radius: 18px; background: #69777b; box-shadow: 0 6px 16px #40533866, inset 0 0 0 4px #a1a9aa; }
+.stageGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 28rem),1fr)); gap: 24px; align-items: stretch; }
+.stage { position: relative; min-width: 0; border: 2px solid #59b7ff; border-radius: 15px; padding: 16px 10px 12px; background: #a4b68d; box-shadow: 0 0 0 3px #e2f4ff, 0 4px 6px #2d3e4b66; }
+.stageName, .plotName, .buildingName { border: 1px solid #fff; border-radius: 7px; color: white; font: inherit; font-weight: 700; padding: .45rem .7rem; cursor: pointer; display: flex; align-items: center; gap: .4rem; text-align: left; box-shadow: 0 2px 4px #1b3e4150; max-width: 100%; overflow-wrap: anywhere; }
+.stageName { background: #1567b8; margin: -8px auto 11px; font-size: 1rem; }
+.plotName { background: #176549; margin: 0 auto 9px; font-size: .88rem; }
+.plotGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 20rem),1fr)); gap: 12px; }
+.plot { min-width: 0; position: relative; padding: 10px 8px; border: 2px solid #e8faf1; outline: 2px solid #448b63; border-radius: 13px; background: linear-gradient(135deg,#c1d9a4,#92b970); box-shadow: inset 0 1px 5px #eff8d5a0, 0 2px 4px #294d3450; }
+.parcelGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.9rem),1fr)); gap: 8px; align-items: end; }
+.parcel { min-width: 0; min-height: 132px; border: 1px solid #b1c39a; border-radius: 7px; position: relative; background: radial-gradient(circle at 12% 19%, #4e913e 0 6px,#7aa94e 7px 9px,transparent 10px), radial-gradient(circle at 88% 24%, #4e913e 0 7px,#79a54c 8px 10px,transparent 11px), linear-gradient(to bottom,#bfd5a2 0%,#91b872 77%,#bec8ab 77%,#dce0ce 88%,#8d9895 89%,#808c88 100%); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px 3px; }
+.clickParcel { color: inherit; font: inherit; cursor: pointer; width: 100%; }
+.clickParcel:hover, .towerParcel:hover { filter: brightness(1.05); box-shadow: 0 0 0 2px #fff; }
+.parcelLabel { position: relative; z-index: 2; color: #24342e; background: #fff; border: 1px solid #a4b1a0; box-shadow: 0 2px 3px #35433c40; font: inherit; font-weight: 700; font-size: .75rem; line-height: 1.2; padding: 4px 5px; border-radius: 5px; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+button.parcelLabel { cursor: pointer; }
+.parcelType { color: #233d2e; background: #f7faeedb; font-size: .64rem; font-weight: 500; margin-top: 3px; padding: 1px 4px; border-radius: 3px; text-align: center; overflow-wrap: anywhere; }
+.available { box-shadow: inset 0 0 0 2px #2f9851; }
+.occupied { box-shadow: inset 0 0 0 2px #2862cb; }
+.maintenance { box-shadow: inset 0 0 0 2px #d38817; }
+.inactive { filter: saturate(.2); box-shadow: inset 0 0 0 2px #65717a; }
+.house { position: relative; width: 86px; max-width: 100%; height: 74px; display: block; margin: 6px auto 1px; filter: drop-shadow(6px 6px 2px #36533960); }
+.houseRoof { position: absolute; z-index: 3; width: 100%; height: 48%; left: 0; top: 3%; clip-path: polygon(0 74%,29% 0,75% 0,100% 70%,49% 100%); background: repeating-linear-gradient(90deg,#0000 0 5px,#74370e45 6px 7px), linear-gradient(120deg,#ca692e 0 34%,#e99853 35% 72%,#a94d23 73%); }
+.houseFront { position: absolute; z-index: 2; left: 8%; top: 36%; width: 46%; height: 52%; background: #fff3d8; clip-path: polygon(0 0,100% 11%,100% 100%,0 91%); border: 1px solid #a19379; }
+.houseSide { position: absolute; z-index: 1; left: 51%; top: 35%; width: 40%; height: 54%; clip-path: polygon(0 14%,100% 0,100% 86%,0 100%); background: linear-gradient(90deg,#bfbaa5,#d5cbb1); }
+.window { position: absolute; top: 37%; left: 13%; width: 29%; height: 28%; background: #547b8c; border: 2px solid #fff; box-shadow: 1px 1px #867c66; }
+.door { position: absolute; bottom: 5%; right: 12%; width: 28%; height: 54%; background: #584b3d; border: 2px solid #e2d0b6; }
+.chimney { position: absolute; top: 4%; right: 24%; z-index: 4; background: #bfb0a0; height: 18%; width: 9%; box-shadow: 3px 0 #7d6c5b; }
+.towerParcel { min-height: 150px; padding-top: 5px; }
+.buildingName { background: #b35d26; font-size: .75rem; padding: .3rem .5rem; margin: 0 auto 13px; }
+.building { width: min(102px, 85%); margin: 0 auto 9px; position: relative; filter: drop-shadow(6px 6px 2px #304b3b65); }
+.buildingRoof { position: relative; height: 18px; background: #d2d7d5; clip-path: polygon(0 45%,68% 0,100% 50%,31% 100%); margin-bottom: -2px; }
+.buildingRoof span { position: absolute; background: #858c88; height: 9px; width: 27px; left: 38%; top: 1px; transform: skew(-24deg); }
+.facade { position: relative; box-shadow: 5px 2px 0 #a4adaa; background: #ece9df; border: 1px solid #9fa6a1; }
+.floor { position: relative; display: flex; align-items: center; gap: 4px; width: 100%; min-height: 20px; border: 0; border-bottom: 2px solid #a9b0aa; background: #e7e7df; color: #263b3b; cursor: pointer; text-align: left; font: inherit; font-size: .61rem; font-weight: 700; padding: 2px 3px; }
+.floor:hover { background: #fce18e; }
+.floorWindows { display: block; width: 43%; height: 11px; background: repeating-linear-gradient(90deg,#4f7886 0 8px,#f1eee3 8px 12px); border: 1px solid #a2a7a0; }
+.pool { width: 80%; height: 55px; border: 7px solid #e7dcc4; outline: 1px solid #aaac91; background: repeating-linear-gradient(130deg,#42b6d8 0 8px,#60c9e0 9px 11px); border-radius: 8px; margin: 8px auto; transform: skew(-8deg); box-shadow: 4px 5px 5px #4d745465; }
+.park { width: 79%; height: 67px; display: flex; align-items: center; justify-content: space-around; background: radial-gradient(circle,#ddc9a1 0 17%,#78ae61 18% 100%); border: 2px solid #acbe89; border-radius: 30%; margin: 4px auto; }
+.park span { width: 20px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#a5cc75,#42843f 65%,#386d39); box-shadow: 3px 5px 2px #4f713f65; }
+.parking { display: grid; place-items: center; width: 80%; height: 65px; margin: 4px auto; border: 2px solid #e0dfd0; background: repeating-linear-gradient(90deg,#657278 0%,#657278 27%,#d5d9d1 28%,#657278 30%); border-radius: 4px; }
+.parking span { width: 34px; height: 51px; border-radius: 9px; background: linear-gradient(#cfd8d9 0 20%,#3b5260 21% 35%,#dbe2e2 36% 72%,#3b5260 73% 86%,#cfd8d9 87%); border: 1px solid #53626b; box-shadow: 2px 2px 3px #202a37; }
+.otherArt { width: 68px; height: 62px; border: 1px solid #a2a8a4; border-radius: 4px; color: #395e69; font-size: 2rem; display: grid; place-items: center; background: #e9ede8; margin: 6px auto; box-shadow: 5px 6px #8ba187; }
+.standalone { margin-top: 18px; padding: 12px; border: 2px solid #a2c99f; border-radius: 12px; background: #b0c99b; }
+.standalone h3, .direct h4 { margin: 0 0 9px; font-size: .85rem; color: #244634; }
+.direct { margin-top: 14px; padding: 8px; background: #c4d7af; border-radius: 7px; }
+.empty { margin: .3rem; padding: .7rem; color: #284b35; background: #f0f5dfbd; border-radius: 5px; font-size: .85rem; text-align: center; }
+.landscape button:focus-visible { outline: 3px solid #ffdf6a; outline-offset: 2px; }
+@media (max-width: 650px) { .landscape { padding: 9px; } .perimeter { padding: 9px; } .stage { padding: 10px 6px; } .stageGrid { gap: 18px; } }
+
+/* The illustrations are driven by the records; streets and gardens are decorative, not cadastral geometry. */
+.landscape { padding: 23px; background-color: #9aa974; background-image: radial-gradient(ellipse at 16px 17px,#345e2c 0 5px,#5a873b 6px 10px,#779c51 11px 14px,transparent 15px),radial-gradient(ellipse at 43px 43px,#406e31 0 6px,#72954e 7px 12px,transparent 13px),linear-gradient(125deg,#adbf7e,#668b48); background-size: 58px 58px, 58px 58px, auto; }
+.perimeter { padding: 15px; border-radius: 22px; background: linear-gradient(135deg,#616d70,#4b575c); box-shadow: 0 9px 18px #233c345a, inset 0 0 0 5px #b4b5ab, inset 0 0 0 9px #e4e2d4; }
+.stageGrid { gap: 30px; }
+.stage { padding: 13px 12px; border-radius: 16px; background: #889b72; box-shadow: 0 0 0 3px #d7e7e3,0 7px 12px #1d343a65; }
+.stageName { border-radius: 6px; padding: .5rem .8rem; box-shadow: 0 3px 6px #263f4e65; }
+.plotGrid { gap: 20px; }
+.plot { padding: 13px 9px 9px; border-radius: 15px; background: repeating-linear-gradient(135deg,#b8cb98 0 13px,#b5c996 13px 26px); box-shadow: inset 0 0 0 3px #d3dfbc,0 4px 6px #24443660; }
+.plotName { position: relative; z-index: 3; padding: .45rem .65rem; }
+.parcelGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 8.75rem),1fr)); gap: 8px; align-items: stretch; }
+.parcel { min-height: 178px; padding: 8px 5px 9px; border-radius: 8px; border-color: #9fae84; background: linear-gradient(to bottom, transparent 0 82%,#d7d7c5 82% 92%,#a1aaa1 92% 100%), repeating-linear-gradient(35deg,#a8c383 0 6px,#aac686 7px 13px); isolation: isolate; }
+.parcel::after { content: ''; position: absolute; inset: 5px 6px 15px; border: 1px dashed #e5f4cd; border-radius: 5px; z-index: -1; pointer-events: none; }
+.parcelLabel { font-size: .84rem; border-color: #647766; padding: 4px 8px; box-shadow: 0 2px 5px #223d3455; }
+.parcelType { font-size: .73rem; }
+.areaLabel { position: relative; z-index: 2; color: #234237; font-size: .72rem; font-weight: 700; border-radius: 4px; padding: 1px 5px; margin-top: 1px; background: #f3f8eedd; }
+.landscapeDetails { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.tree { position: absolute; top: 12px; left: 8px; width: 22px; height: 28px; border-radius: 48% 49% 44% 44%; background: radial-gradient(ellipse at 28% 25%,#c3d891 0 12%,#759b45 33%,#396d32 65%,#224b2a 100%); box-shadow: 5px 6px 3px #2a4b3555; transform: rotate(-12deg); }
+.tree::before { content: ''; position: absolute; width: 4px; height: 9px; bottom: -5px; left: 10px; background: #6f5f41; z-index: -1; }
+.tree:nth-child(2) { left: auto; right: 8px; top: 27px; width: 19px; height: 23px; transform: rotate(16deg); }
+.shrub { position: absolute; width: 17px; height: 10px; border-radius: 50%; left: 9px; bottom: 27px; background: radial-gradient(at 25% 20%,#9ebf62,#43783a); box-shadow: 2px 2px #41633a44; }
+.shrub:nth-child(4) { left: auto; right: 9px; }
+.path { position: absolute; left: 46%; bottom: 12px; width: 14px; height: 48%; transform: skewX(-12deg); border: 1px solid #9da18b; background: repeating-linear-gradient(0deg,#dbd7c2 0 7px,#b7b6a4 8px 9px); opacity: .85; }
+.house { width: 124px; height: 94px; margin: 7px auto 6px; filter: drop-shadow(7px 8px 3px #253d3055); }
+.houseBase { position: absolute; left: 6%; right: 4%; bottom: 6%; height: 24%; background: #c6c5b3; clip-path: polygon(0 40%,57% 0,100% 45%,55% 100%); }
+.houseRoof { height: 53%; top: 0; clip-path: polygon(0 77%,29% 2%,73% 2%,100% 69%,52% 100%); background: repeating-linear-gradient(0deg,transparent 0 6px,#823e254d 7px 8px), repeating-linear-gradient(112deg,transparent 0 4px,#fff3d426 5px 6px), linear-gradient(121deg,#bf6534 0 35%,#e6a05f 36% 74%,#a84e2d 75%); box-shadow: inset 0 -5px #944826; }
+.houseFront { left: 8%; top: 36%; width: 49%; height: 56%; clip-path: polygon(0 0,100% 16%,100% 100%,0 87%); background: linear-gradient(0deg,#d2c4a7 0 9%,#f8e9c9 10% 100%); border: 1px solid #b2a389; }
+.houseSide { left: 55%; top: 40%; width: 38%; height: 53%; background: linear-gradient(95deg,#bbb29b,#d9ccae); }
+.window { top: 31%; left: 9%; width: 25%; height: 29%; background: linear-gradient(135deg,#b0c5cf 0%,#5d8191 42%,#314f5c); border: 2px solid #f8f3e8; box-shadow: 1px 1px #867c66; }
+.window::after, .windowSecond::after, .sideWindow::after { content: ''; position: absolute; inset: 0 43%; background: #d7e0e1; }
+.windowSecond { position: absolute; top: 34%; left: 39%; width: 24%; height: 29%; border: 2px solid #f8f3e8; background: linear-gradient(135deg,#b0c5cf,#385b6e); }
+.sideWindow { position: absolute; top: 35%; left: 12%; width: 26%; height: 26%; border: 2px solid #e4e0cb; background: #648491; transform: skewY(-10deg); }
+.sideWindow:nth-child(2) { left: 53%; }
+.door { right: 6%; bottom: 4%; width: 22%; height: 48%; border-color: #e6d5b2; background: linear-gradient(90deg,#615344,#736151 48%,#514436 50%); }
+.porch { position: absolute; bottom: 2%; right: 0; width: 38%; height: 7%; border-bottom: 2px solid #ada89a; background: #e3d9c4; }
+.chimney { top: 0; background: repeating-linear-gradient(0deg,#ba8c72 0 3px,#aa7962 4px 5px); border-top: 2px solid #e1c1a7; }
+.towerParcel { min-height: 195px; padding: 7px; }
+.buildingName { position: relative; z-index: 2; font-size: .85rem; margin-bottom: 12px; }
+.building { width: calc(100% - 26px); max-width: 155px; filter: drop-shadow(7px 9px 3px #213e3660); margin-bottom: 10px; }
+.buildingRoof { height: 25px; background: repeating-linear-gradient(105deg,#d4dbd8 0 11px,#c8ceca 12px 13px); clip-path: polygon(0 41%,66% 0,100% 45%,35% 100%); }
+.buildingRoof span { background: #a1aaa5; border: 1px solid #7b8681; top: 3px; height: 12px; width: 28px; box-shadow: 3px 2px #7d8782; }
+.buildingRoof i { position: absolute; top: 6px; right: 16%; width: 14px; height: 7px; border: 1px solid #919b99; background: #edf1ec; transform: skew(-22deg); }
+.facade { border: 1px solid #8fa19a; box-shadow: 9px 4px 0 #a1aaa2, 12px 5px 0 #788680; }
+.floor { min-height: 31px; padding: 4px 3px; border-bottom: 3px solid #a9b1a6; background: linear-gradient(100deg,#f1eee5,#e5e8e1); }
+.floorWindows { width: 45%; height: 18px; background: repeating-linear-gradient(90deg,#577887 0 8px,#9db4bc 8px 10px,#f1eee3 10px 13px); border: 1px solid #a2a7a0; box-shadow: inset 0 -3px #516974,0 3px #c4c9bd; }
+.floorText { display: flex; flex-direction: column; line-height: 1.1; font-size: .69rem; }
+.floorText small { font-size: .61rem; color: #4e5a54; font-weight: 400; margin-top: 2px; }
+.buildingBase { height: 7px; border: 1px solid #8e9a91; background: #cbcec3; box-shadow: 9px 2px #8a998d; }
+.occupancyDot { position: absolute; top: 8px; right: 8px; height: 12px; width: 12px; border-radius: 50%; border: 2px solid #fff; z-index: 3; }
+.occupancyDot.available { background: #2f9851; }.occupancyDot.occupied { background: #2862cb; }.occupancyDot.maintenance { background: #d38817; }.occupancyDot.inactive { background: #65717a; }
+.pool { position: relative; height: 76px; border: 8px solid #e9d8b7; background: repeating-linear-gradient(145deg,#2fa4ca 0 7px,#51c4e2 8px 10px,#68cce2 11px 13px); box-shadow: 4px 5px 5px #4d745465,inset 0 0 6px #0f739e; margin: 8px 0; }
+.waterSteps { position: absolute; top: 0; left: 0; height: 26px; width: 20px; background: repeating-linear-gradient(0deg,#c2eced 0 5px,#74c9da 6px 7px); border-right: 1px solid #b9ecef; }
+.poolLadder { position: absolute; right: 9px; top: -5px; width: 13px; height: 25px; border: 2px solid #f1f3ee; border-bottom: 0; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(0deg,transparent 0 5px,#e4e9e4 6px 7px); }
+.park { position: relative; height: 85px; background: radial-gradient(circle,#9ed2d2 0 9%,#c4b69a 10% 24%,transparent 25%),linear-gradient(45deg,transparent 42%,#e5d1aa 43% 54%,transparent 55%),linear-gradient(-45deg,#8bb367 42%,#e5d1aa 43% 54%,#8bb367 55%); border-radius: 13px; }
+.park span { position: relative; z-index: 1; }
+.parkFountain { position: absolute; width: 17px; height: 17px; border: 2px solid #ded8c0; border-radius: 50%; background: #60bad1; top: calc(50% - 8px); left: calc(50% - 8px); }
+.parkBench { position: absolute; width: 21px; height: 7px; border: 1px solid #533e29; background: repeating-linear-gradient(0deg,#b98d57 0 2px,#775b39 3px); bottom: 7px; right: 13px; }
+.club { position: relative; display: block; margin: 8px auto; width: 106px; max-width: 95%; height: 78px; filter: drop-shadow(5px 6px 3px #28423455); }
+.clubRoof { position: absolute; inset: 0 0 52%; clip-path: polygon(0 43%,62% 0,100% 50%,42% 100%); background: linear-gradient(135deg,#b8c3c1,#edf0e5 45%,#9ca9a7); }
+.clubFront { position: absolute; left: 5%; width: 56%; top: 29%; bottom: 6%; background: repeating-linear-gradient(90deg,#f2e9d9 0 9px,#6e9aa9 9px 21px,#e6e8df 21px 24px); clip-path: polygon(0 0,100% 20%,100% 100%,0 78%); border-bottom: 5px solid #b3b6a9; }
+.clubSide { position: absolute; right: 6%; width: 34%; top: 26%; bottom: 7%; background: #b4beb5; clip-path: polygon(0 24%,100% 0,100% 79%,0 100%); }
+.clubEntry { position: absolute; width: 18px; height: 28px; left: 30%; bottom: 9%; background: #465d65; border: 2px solid #e9e5d8; }
+.warehouse .clubRoof { background: linear-gradient(125deg,#a89a88,#b8b6ad,#767d76); }.warehouse .clubFront { background: repeating-linear-gradient(0deg,#b2b9ae 0 4px,#8c968d 5px 6px); }
+.road { position: relative; height: 30px; overflow: hidden; border-radius: 7px; margin-top: 9px; border-top: 5px double #d6d8c9; border-bottom: 5px double #d6d8c9; background: repeating-linear-gradient(140deg,#687277 0 25px,#677175 26px 28px); }
+.roadOuter { height: 35px; margin: 1px 0 14px; border-radius: 6px; }.roadOuter:last-child { margin: 14px 0 1px; }
+.laneLines { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: repeating-linear-gradient(90deg,#f0e5ae 0 14px,transparent 15px 32px); }
+.crosswalk { position: absolute; height: 100%; width: 20px; right: 12%; top: 0; background: repeating-linear-gradient(0deg,transparent 0 3px,#e4e8de 4px 7px); border-left: 2px solid #d6d7c8; border-right: 2px solid #d6d7c8; }
+.streetLamp { position: absolute; left: 9%; top: 0; width: 3px; height: 13px; background: #c2c8c2; box-shadow: 2px 1px #414e4e; }.streetLamp::after { content: ''; position: absolute; width: 8px; height: 4px; border-radius: 2px; background: #f4e9c6; bottom: 1px; left: 1px; }.streetLamp:last-child { left: auto; right: 8%; top: auto; bottom: 0; transform: rotate(180deg); }
+@media (max-width: 650px) { .landscape { padding: 10px; }.perimeter { padding: 10px; }.stage { padding: 12px 6px; }.stageGrid { gap: 19px; }.parcelGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr)); }.house { height: 84px; } }
