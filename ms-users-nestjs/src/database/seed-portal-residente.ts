@@ -8,6 +8,7 @@ import { User } from '../users/entities/user.entity.js';
 import { UserRole } from '../user-roles/entities/user-role.entity.js';
 import { seedAdministracion } from './seed-administracion.js';
 import { seedGestionConjunto } from './seed-gestion-conjunto.js';
+import { seedFinanzas } from './seed-finanzas.js';
 
 const profiles = [
   { id: 'de000000-0000-4000-8000-000000000001', username: 'demo.propietario', nombres: 'Daniel', apellidos: 'Propietario Demo', role: 'RESIDENTE' },
@@ -45,6 +46,7 @@ export async function seedResidentesDemo(dataSource: DataSource) {
   await seedPortalResidente(dataSource,roles.get('RESIDENTE')!.id);
   await seedAdministracion(dataSource,roles.get('ADMIN')!.id);
   await seedGestionConjunto(dataSource,roles.get('GESTOR_CONJUNTO')!.id);
+  await seedFinanzas(dataSource,[roles.get('ADMIN')!.id,roles.get('GESTOR_CONJUNTO')!.id]);
   const password = process.env.DEMO_PASSWORD || 'DemoArupos2026!';
   const hash = await argon2.hash(password,{type:argon2.argon2id});
   await dataSource.transaction(async manager => {

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Opt-in fixture, entirely isolated from real sets. Requires the matching demo identity seed first. */
-@Component @RequiredArgsConstructor
+@Component @RequiredArgsConstructor @org.springframework.core.annotation.Order(10)
 @ConditionalOnProperty(name="app.seed.demo.enabled",havingValue="true")
 public class DemoResidenciaSeeder implements ApplicationRunner {
     private static final String CODE="DEMO-ARUPOS";

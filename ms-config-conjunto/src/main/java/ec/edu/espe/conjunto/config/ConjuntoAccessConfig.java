@@ -67,6 +67,7 @@ public class ConjuntoAccessConfig implements WebMvcConfigurer {
             }
             if (autorizado(user.roles(),request.getMethod(),request.getRequestURI().substring(request.getContextPath().length()))) {
                 request.setAttribute("usuarioAutenticado", user.userId());
+                request.setAttribute("gestorAutenticado", user.roles().contains("GESTOR_CONJUNTO") || user.roles().contains("ADMIN"));
                 return true;
             }
 
@@ -86,6 +87,10 @@ public class ConjuntoAccessConfig implements WebMvcConfigurer {
     static boolean autorizado(List<String> roles,String method,String path) {
         if (roles.contains("GESTOR_CONJUNTO") || roles.contains("ADMIN")) return true;
         // Explicit allowlist: a resident must never reach the management or directory endpoints.
-        return roles.contains("RESIDENTE") && "GET".equals(method) && "/api/v1/mi-residencia".equals(path);
+        if (!roles.contains("RESIDENTE")) return false;
+        if ("GET".equals(method)) return path.matches("/api/v1/documentos/unidades/[0-9a-fA-F-]{36}") || path.matches("/api/v1/documentos/[0-9a-fA-F-]{36}/archivo") || "/api/v1/mi-residencia".equals(path)
+             || path.matches("/api/v1/finanzas/unidades/[0-9a-fA-F-]{36}/(cuenta|certificado)")
+             || path.matches("/api/v1/finanzas/pagos/[0-9a-fA-F-]{36}/(recibo|comprobante)");
+        return ("POST".equals(method) && (path.matches("/api/v1/finanzas/unidades/[0-9a-fA-F-]{36}/pagos") || path.matches("/api/v1/documentos/unidades/[0-9a-fA-F-]{36}"))) || (("PATCH".equals(method)||"DELETE".equals(method)) && path.matches("/api/v1/documentos/[0-9a-fA-F-]{36}"));
     }
 }

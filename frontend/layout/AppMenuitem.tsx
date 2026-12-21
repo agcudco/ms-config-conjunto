@@ -2,10 +2,13 @@
 import Link from 'next/link';
 import { Ripple } from 'primereact/ripple';
 import { classNames } from 'primereact/utils';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CSSTransition } from 'react-transition-group';
 import { AppMenuItemProps } from '@/types';
 import { usePathname } from 'next/navigation';
+
+const containsFinance = (item: AppMenuItemProps['item']): boolean => !!item && (!!item.to?.startsWith('/finanzas') || !!item.items?.some(containsFinance));
+const containsRoute = (item: AppMenuItemProps['item'], pathname: string): boolean => !!item && (item.to === pathname || !!item.items?.some((child) => containsRoute(child, pathname)));
 
 const AppMenuitem = (props: AppMenuItemProps) => {
     const pathname = usePathname();
@@ -13,7 +16,10 @@ const AppMenuitem = (props: AppMenuItemProps) => {
     const key = props.parentKey ? props.parentKey + '-' + props.index : String(props.index);
     const isActiveRoute = item!.to && pathname === item!.to;
     // Each parent owns its expansion; selecting a leaf never closes its ancestors.
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(() => props.root || !containsFinance(item) || containsRoute(item, pathname));
+    useEffect(() => {
+        if (containsFinance(item) && containsRoute(item, pathname)) setExpanded(true);
+    }, [item, pathname]);
     const active = item!.items ? expanded : !!isActiveRoute;
 
     const itemClick = (event: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
@@ -31,7 +37,7 @@ const AppMenuitem = (props: AppMenuItemProps) => {
         // toggle active state
         if (item!.items) {
             event.preventDefault();
-            setExpanded(value => !value);
+            setExpanded((value) => !value);
         }
     };
 
@@ -49,7 +55,20 @@ const AppMenuitem = (props: AppMenuItemProps) => {
         <li className={classNames({ 'layout-root-menuitem': props.root, 'active-menuitem': active })}>
             {props.root && item!.visible !== false && <div className="layout-menuitem-root-text">{item!.label}</div>}
             {(!item!.to || item!.items) && item!.visible !== false ? (
-                <a href={item!.url || '#'} onClick={(e) => itemClick(e)} aria-expanded={item!.items ? expanded : undefined} onKeyDown={e => { if (item!.items && e.key === ' ') { e.preventDefault(); setExpanded(value => !value); } }} className={classNames(item!.class, 'p-ripple')} target={item!.target} tabIndex={0}>
+                <a
+                    href={item!.url || '#'}
+                    onClick={(e) => itemClick(e)}
+                    aria-expanded={item!.items ? expanded : undefined}
+                    onKeyDown={(e) => {
+                        if (item!.items && e.key === ' ') {
+                            e.preventDefault();
+                            setExpanded((value) => !value);
+                        }
+                    }}
+                    className={classNames(item!.class, 'p-ripple')}
+                    target={item!.target}
+                    tabIndex={0}
+                >
                     <i className={classNames('layout-menuitem-icon', item!.icon)}></i>
                     <span className="layout-menuitem-text">{item!.label}</span>
                     {item!.items && <i className="pi pi-fw pi-angle-down layout-submenu-toggler"></i>}

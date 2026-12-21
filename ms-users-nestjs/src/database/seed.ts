@@ -9,6 +9,7 @@ import {
 import * as argon2 from 'argon2';
 import { seedAdministracion } from './seed-administracion.js';
 import { seedGestionConjunto } from './seed-gestion-conjunto.js';
+import { seedFinanzas } from './seed-finanzas.js';
 import { seedPortalResidente, seedResidentesDemo } from './seed-portal-residente.js';
 
 import {
@@ -669,6 +670,13 @@ async function seed(): Promise<void> {
       return;
     }
 
+    if (process.argv.includes('--finanzas')) {
+      const admin = await createOrGetRole(roleRepository, 'ADMIN');
+      const gestor = await createOrGetRole(roleRepository, 'GESTOR_CONJUNTO');
+      await seedFinanzas(dataSource, [admin.id, gestor.id]);
+      return;
+    }
+
     if (process.argv.includes('--gestion-conjunto')) {
       const role = await createOrGetRole(roleRepository, 'GESTOR_CONJUNTO');
       await seedGestionConjunto(dataSource, role.id);
@@ -732,6 +740,7 @@ async function seed(): Promise<void> {
     const gestor = roles.get('GESTOR_CONJUNTO');
     if (!gestor) throw new Error('No se encontró el rol GESTOR_CONJUNTO');
     await seedGestionConjunto(dataSource, gestor.id);
+    await seedFinanzas(dataSource, [admin.id, gestor.id]);
     const residente = roles.get('RESIDENTE');
     if (residente) await seedPortalResidente(dataSource,residente.id);
     logger.log('Módulo Administración y menús disponibles para ADMIN');

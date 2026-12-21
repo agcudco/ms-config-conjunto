@@ -19,11 +19,13 @@ public class ResidenciaIntegraciones {
     private final RestClient client;
     private final String usuariosUrl;
     private final String solvenciaUrl;
+    private final ec.edu.espe.conjunto.finanzas.FinanzasService finanzas;
 
     public ResidenciaIntegraciones(@Value("${app.security.users-me-url:http://localhost:3001/api/v1/auth/me}") String meUrl,
-            @Value("${app.finanzas.solvencia-url:}") String solvenciaUrl) {
+            @Value("${app.finanzas.solvencia-url:}") String solvenciaUrl, ec.edu.espe.conjunto.finanzas.FinanzasService finanzas) {
         this.usuariosUrl = meUrl.replaceFirst("/auth/me$", "/users/directorio-residentes");
         this.solvenciaUrl = solvenciaUrl;
+        this.finanzas = finanzas;
         var factory = new JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
         factory.setReadTimeout(Duration.ofSeconds(3));
         this.client = RestClient.builder().requestFactory(factory).build();
@@ -46,7 +48,9 @@ public class ResidenciaIntegraciones {
         } catch (RestClientException e) { throw new ReglaNegocioException("No se pudo habilitar el rol RESIDENTE en seguridad. Configure el portal y vuelva a intentar"); }
     }
     public void verificarSolvencia(UUID unidadId) {
-        if (solvenciaUrl.isBlank()) throw new ReglaNegocioException("Solvencia no verificada: el servicio financiero aún no está configurado. Operación bloqueada");
+        if(finanzas==null)throw new ReglaNegocioException("Servicio financiero no disponible");
+        finanzas.verificarSolvencia(unidadId);
+        if (solvenciaUrl.isBlank()) return;
         try {
             Solvencia estado = client.get().uri(solvenciaUrl, unidadId).header(HttpHeaders.AUTHORIZATION, token()).retrieve().body(Solvencia.class);
             if (estado == null || !unidadId.equals(estado.unidadId()) || !Boolean.TRUE.equals(estado.alDia()) || estado.saldoPendiente() == null || estado.saldoPendiente().signum() != 0 || !LocalDate.now(java.time.ZoneId.of("America/Guayaquil")).equals(estado.fechaConsulta())) {

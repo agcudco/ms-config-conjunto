@@ -35,7 +35,7 @@ class ResidenciaServiceTest {
             case "createQuery" -> Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{TypedQuery.class},(q,m,a)->switch(m.getName()) { case "setParameter" -> q; case "getResultList" -> data.getOrDefault((Class<?>)args[1],List.of()); default -> throw new UnsupportedOperationException(m.getName()); });
             default -> throw new UnsupportedOperationException(method.getName());
         });
-        integraciones=new ResidenciaIntegraciones("http://localhost:3001/api/v1/auth/me", "") {
+        integraciones=new ResidenciaIntegraciones("http://localhost:3001/api/v1/auth/me", "", null) {
             @Override public void usuarioActivo(UUID id) {}
             @Override public void habilitarPortal(UUID id) {}
             @Override public void verificarSolvencia(UUID id) { if(!solvencia) throw new ReglaNegocioException("Saldo pendiente"); }
@@ -70,5 +70,5 @@ class ResidenciaServiceTest {
         LocalDateTime inicio=LocalDateTime.now().plusDays(1); var visita=new VisitaEstacionamiento(); visita.setUnidad(vivienda); visita.setFechaInicio(inicio); visita.setFechaFin(inicio.plusHours(10)); rows(VisitaEstacionamiento.class,List.of(visita));
         assertThrows(ReglaNegocioException.class,()->service.altaVisita(unit,new AltaVisita("ABC1234","Visitante",inicio.plusHours(2),inicio.plusHours(3),false,null))); assertTrue(persisted.isEmpty());
     }
-    @Test void bloqueaCuandoServicioFinancieroNoConfigurado() { var integracion=new ResidenciaIntegraciones("http://localhost:3001/api/v1/auth/me",""); assertThrows(ReglaNegocioException.class,()->integracion.verificarSolvencia(unit)); }
+    @Test void bloqueaCuandoServicioFinancieroNoConfigurado() { var integracion=new ResidenciaIntegraciones("http://localhost:3001/api/v1/auth/me","",null); assertThrows(ReglaNegocioException.class,()->integracion.verificarSolvencia(unit)); }
 }

@@ -22,5 +22,5 @@ server:
 
 app:
   finanzas:
-    # URL interna del servicio de cartera; debe contener {unidadId}. Sin URL, falla cerrado.
+    # Verificacion externa opcional adicional a la cartera local; debe contener {unidadId}.
     solvencia-url: ${FINANZAS_SOLVENCIA_URL:}

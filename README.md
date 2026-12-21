@@ -1,6 +1,6 @@
 # Complexivo ISOJ
 
-El [Docker Compose de la raíz](docker-compose.yml) levanta `ms-users-nestjs`, `ms-config-conjunto` y `gestion-conjuntos`. Gestión de Conjuntos y el frontend se conectan a usuarios por la red interna de Docker. Cada API usa su propia base PostgreSQL con un volumen persistente.
+El [Docker Compose de la raíz](docker-compose.yml) levanta `ms-users-nestjs`, `ms-config-conjunto`, `frontend` y dos bases PostgreSQL. Los servicios se comunican por la red interna de Docker. Cada base dispone de un volumen persistente.
 
 ## Levantar los servicios
 
@@ -41,7 +41,7 @@ Gestión de Conjuntos crea Los Arupos en su primer arranque. El Compose raíz us
 Para consultar los registros de las APIs o detener los contenedores conservando sus datos, usa el comando correspondiente.
 
 ```powershell
-docker compose logs --tail 100 ms-users-nestjs ms-config-conjunto frontend-next
+docker compose logs --tail 100 ms-users-nestjs ms-config-conjunto frontend
 docker compose down
 ```
 
@@ -343,9 +343,8 @@ API de negocio (`/api/v1/residentes/unidades/{unidadId}`):
 
 ### Dependencia financiera
 
-No se presume un saldo cero. La transferencia, el alta de arriendo y la baja de ocupación requieren una respuesta positiva del futuro servicio de cartera. Configurar `FINANZAS_SOLVENCIA_URL` con una URL interna de consulta que contenga `{unidadId}`. Debe aceptar el token del solicitante y retornar, solo después de consultar las obligaciones reales, un JSON con: `unidadId` (UUID), `alDia` (booleano), `saldoPendiente` (decimal) y `fechaConsulta` (fecha ISO del día en Ecuador). Una URL ausente, una llamada fallida, un saldo distinto de cero o una respuesta incoherente bloquean la operación. No se incluye un servicio financiero simulado.
-
-Los contratos se registran por referencia y fechas, sin almacenamiento documental. La consulta de usuarios reutiliza las identidades existentes y los roles actuales de administración; el aislamiento por conjunto y la gestión de obligaciones continúan siendo dependencias transversales de HU-13 y HU-04.
+La solvencia se verifica contra la cartera local de SGC-HU-04, dentro de la transacción de la unidad. Se bloquean el alta de arriendo, cierre de ocupación y transferencia si no existe una expensa ordinaria del mes actual o hay saldo pendiente. No se presume saldo cero. La configuración antigua FINANZAS_SOLVENCIA_URL, si se utiliza, agrega una consulta externa a la validación local.
+Los contratos se registran por referencia y fechas, sin almacenamiento documental. La consulta de usuarios reutiliza las identidades existentes y los roles actuales de administración; el aislamiento por conjunto continúa siendo una dependencia transversal de HU-13. La cartera se consulta desde HU-04.
 
 Pruebas de negocio: `mvn -o -Dtest=ResidenciaServiceTest test` en `ms-config-conjunto`.
 
@@ -359,4 +358,89 @@ Para inicializar el módulo y sus menús sin crear cuentas de prueba: `docker co
 
 Ejecutar desde la raíz `./scripts/seed-demo.ps1` (o `-SkipBuild` si la versión actualizada ya está levantada). La siembra crea un conjunto ficticio `DEMO-ARUPOS` separado de Los Arupos, con diez unidades, etapas, manzanas, edificios, pisos, anexos, áreas comunes y relaciones actuales e históricas. No reinicia contraseñas existentes ni sobreescribe viviendas. Consulta las seis cuentas demo y sus credenciales en [Usuarios y roles de prueba](#usuarios-y-roles-de-prueba).
 
-Los contratos del conjunto demo son fixtures para probar la visualización, no verificaciones reales de solvencia. Los módulos financieros y demás historias de usuario aún pendientes no tienen datos ficticios que simulen funcionalidad inexistente.
+Los contratos del conjunto demo son fixtures para probar la visualización, no verificaciones reales de solvencia. El mismo script de siembra incorpora presupuesto, expensas, pagos, cartera y acuerdos de demostración. Las restantes historias no implementadas no tienen datos ficticios.
+
+## Gestión financiera (SGC-HU-03 y SGC-HU-04)
+
+El menú lateral organiza las opciones financieras en cuatro grupos
+
+- **Presupuestos** — Rubros y presupuestos.
+- **Expensas** — Expensas, cuotas extraordinarias y alícuotas.
+- **Cobros y cartera** — Comprobantes, morosidad y cuentas por vivienda.
+- **Fondos y cierre** — Movimientos de fondos y cierres mensuales.
+
+Cada opción abre una pantalla con un único DataTable, búsqueda y paginación. Los registros se crean o revisan mediante diálogos. El estado de cuenta dispone de un menú contextual para obligaciones, pagos, acuerdos y documentos según el rol.
+
+Para reconstruir las imágenes sin caché y conservar los datos existentes
+
+```powershell
+docker compose down
+docker compose build --no-cache
+docker compose up -d --wait
+docker compose ps
+```
+
+En instalaciones existentes, actualiza el menú financiero después de reconstruir la imagen de usuarios
+
+```powershell
+docker compose run --rm users-seed node dist/database/seed.js --finanzas
+```
+
+Módulo disponible en [Gestión financiera](http://localhost:3000/finanzas) para ADMIN y GESTOR_CONJUNTO. El portal RESIDENTE muestra su estado de cuenta debajo de la vivienda seleccionada, con avisos de vencimiento, carga de comprobantes y recibos. El backend está separado en el paquete `finanzas` de ms-config-conjunto; utiliza la misma base de datos y bloqueo de la unidad que las transferencias y ocupaciones para verificar solvencia sin duplicar datos.
+
+### Activación
+
+```powershell
+docker compose up -d --build --wait
+docker compose run --rm users-seed node dist/database/seed.js --finanzas
+```
+
+Para cargar los datos ficticios en el conjunto DEMO-ARUPOS:
+
+```powershell
+.\scripts\seed-demo.ps1 -SkipBuild
+```
+
+La siembra añade rubros, un presupuesto anual, un período anterior cerrado, el período actual, expensas, una cuota extraordinaria, pago parcial, anticipo, un acuerdo de pago y un comprobante pendiente. La siembra no modifica conjuntos reales ni sobreescribe presupuestos del conjunto demo ya existente.
+
+### Reglas y alcance
+
+- Un presupuesto aprobado por año con partidas de egreso, acta, porcentaje de reserva, día de vencimiento y mora porcentual única configurable (no se presume una tasa reglamentaria). Se distribuye el presupuesto anual en doce meses sin pérdida de centavos, por alícuotas positivas que sumen 100 %. La modificación de alícuotas no recalcula obligaciones históricas.
+- La generación de expensas es idempotente y se ejecuta manualmente o diariamente a las 01:15 de Ecuador si el presupuesto habilita la generación automática. El primer período se elige explícitamente; para continuar, debe cerrar el anterior. Cuotas extraordinarias necesitan acta y período abierto.
+- Pagos parciales/totales y anticipados se aplican a obligaciones por orden de vencimiento; excedentes quedan como saldo a favor. Los residentes envían transferencias con comprobante PDF, PNG o JPEG de máximo 2 MB. La administración valida o rechaza, con motivo; los pagos pendientes no disminuyen saldos. Los recibos numerados se generan por conjunto, y los certificados solo si la expensa actual existe y no hay obligaciones.
+- Acuerdos mensuales con cronograma y seguimiento de cumplimiento. No suspenden el cálculo configurable de mora ni garantizan solvencia; las restricciones de asamblea/áreas comunes se integrarán con esos módulos.
+- El cierre registra ingresos aplicados a obligaciones durante el mes y separa los fondos de reserva y común, con retiros respaldados por acta. No representa un cierre contable definitivo: HU-05 (egresos, proveedores, firmas y autorización multinivel) todavía no está implementado. Anticipos sin aplicar no se contabilizan como fondos.
+- Notificaciones de vencimiento dentro del estado de cuenta; no se envía correo o WhatsApp. Los PDF son documentos internos, sin firma electrónica. Los comprobantes se descargan como adjuntos; no se incluyen escáner antimalware ni integración con bancos.
+- Las transacciones usan bloqueo del conjunto y de la unidad; el residente accede solo a unidades con titularidad u ocupación vigente, y a comprobantes que él mismo cargó. Se preserva el historial de obligaciones y pagos. Los gestores conservan el acceso global existente hasta completar la segregación de conjuntos de HU-13.
+- La anulación de pagos aprobados exige un flujo de reversión contable que no está incluido en esta versión. No se eliminan ni editan recibos aprobados.
+
+### API (prefijo /api/v1/finanzas)
+
+| Método | Ruta | Alcance |
+| --- | --- | --- |
+| GET | /conjuntos/{id} | Resumen administrativo |
+| POST | /conjuntos/{id}/rubros | Catálogo |
+| POST | /conjuntos/{id}/presupuestos | Presupuesto aprobado y partidas |
+| PUT | /conjuntos/{id}/alicuotas | Asignar distribución completa |
+| GET | /conjuntos/{id}/simulacion/{mes} | Simular expensas |
+| POST | /conjuntos/{id}/periodos/{mes} | Generar expensas |
+| POST | /conjuntos/{id}/periodos/{mes}/cierre | Cierre |
+| POST | /conjuntos/{id}/extraordinarias | Cuota extraordinaria |
+| POST | /conjuntos/{id}/fondos/retiros | Retiro con acta |
+| GET | /conjuntos/{id}/morosidad | Reporte |
+| GET | /unidades/{id}/cuenta | Estado de cuenta |
+| POST | /unidades/{id}/pagos | Pago o solicitud de validación |
+| POST | /pagos/{id}/revision | Validar/rechazar |
+| GET | /pagos/{id}/comprobante | Descargar comprobante |
+| GET | /pagos/{id}/recibo | Recibo PDF |
+| POST | /unidades/{id}/acuerdos | Acuerdo de pago |
+| GET | /unidades/{id}/certificado | Certificado PDF |
+| GET | /unidades/{id}/solvencia | Validación administrativa |
+
+El UUID de identidad se obtiene del token validado por seguridad y no del cuerpo enviado por el cliente. Fecha y período se calculan en America/Guayaquil.
+
+## Documentos de viviendas
+
+En Mi residencia y en la consulta administrativa de cartera se pueden cargar, previsualizar, descargar, renombrar y retirar documentos. Se admiten PDF, PNG, JPEG y WebP de hasta 5 MB. Los documentos cargados por administración se comparten con los residentes vigentes de la vivienda. Los cargados por residentes son visibles para su autor y administración. Los cambios conservan el registro y el retiro es lógico. La vista previa de comprobantes financieros está disponible en el historial de pagos.
+
+Las rutas bajo /api/v1/documentos permiten listar y cargar por unidad, consultar el archivo, editar metadatos y retirar documentos. La autorización verifica la relación vigente con la vivienda. Los archivos se guardan en PostgreSQL. La validación comprueba tamaño y cabecera del formato. No se incluye análisis antimalware.
